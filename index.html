@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesezeit</title>
+<meta name="description" content="Read short German stories at your level, tap any word, and review with spaced repetition.">
+<meta name="theme-color" content="#f5c300">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lesezeit">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, bookish, encouraging — a reading room, not a game.
+   IDEA: the yellow German paperback series on a shelf; each story is a little illustrated book.
+   PICTURE: a shelf of yellow covers with framed illustrations; inside, the illustration and the page of text.
+   COLOUR and TYPE: paperback yellow, black ink, white page, one red for saved words; Literata to read, Instrument Sans for controls.
+   LAYOUT: yellow masthead, story writer, shelves; centred reading column with sticky audio bar and a bottom word sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121210);--ink:light-dark(#151513,#f1eee6);--mute:light-dark(#5e5b53,#a8a397);--line:light-dark(#e3e0d7,#2d2c28);--soft:light-dark(#f6f4ee,#1c1b18);--y:#f5c300;--yi:#151513;--red:light-dark(#c4122f,#ff6377);--hl:light-dark(#fff1b8,#3b3212);--gm:light-dark(#1f5fbf,#7fb0ff);--gf:light-dark(#c4122f,#ff7a8a);--gn:light-dark(#13804b,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body.sheet-open{padding-bottom:300px}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:28px;margin-bottom:14px}h3{font-size:21px;margin-bottom:8px}
+h4{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:600}
+.top{background:var(--y);color:var(--yi);display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px max(5vw,16px)}
+.logo{font:800 26px/1 Literata,serif;text-decoration:none;margin-right:auto}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.nav a.on{background:var(--yi);color:var(--y)}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:13px;padding:0 7px;line-height:20px}
+.stats{color:var(--mute);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;gap:6px}
+.chip{border-color:var(--line)}
+.chip.on{background:var(--y);color:var(--yi);border-color:var(--y)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm,.chip.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.gen{background:var(--soft);margin:0 max(5vw,16px);border-radius:20px;padding:clamp(20px,3vw,36px)}
+.gen-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px 40px;align-items:start}
+.gen p.lead{color:var(--mute);margin:0}
+.fld{display:block;font-weight:600;margin:14px 0 8px}
+.fld input,.search{display:block;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);font-size:16px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0;min-height:44px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.gmsg{color:var(--mute);margin:10px 0 0;min-height:1.5em}
+.gmsg.err{color:var(--red)}
+.sec{max-width:1240px;padding-bottom:0}
+.sec-h{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.filters{display:grid;gap:10px;margin-bottom:22px}
+.filters .search{max-width:360px;margin:0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px;max-width:1240px;padding-top:0}
+.cover{position:relative;aspect-ratio:2/3;background:var(--y);color:var(--yi);text-decoration:none;padding:22px 20px 18px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 7px 0 0 rgba(0,0,0,.09),0 14px 22px -14px rgba(0,0,0,.6);transition:transform .2s}
+.cover::before{content:"";position:absolute;inset:10px 10px 10px 16px;border:1.5px solid var(--yi);pointer-events:none}
+.cover:hover{transform:translateY(-5px)}
+.cover img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border:1.5px solid var(--yi);background:#fff}
+.lv{font-weight:700;font-size:13px}
+.ct{font:800 22px/1.1 Literata,serif;text-wrap:balance}
+.cm{font-size:13px;margin-top:auto}
+.stamp{position:absolute;right:18px;top:16px;z-index:1;border:2px solid var(--red);color:var(--red);background:var(--y);font:700 12px/1 "Instrument Sans";padding:5px 8px;transform:rotate(6deg)}
+.stamp.neu{border-color:var(--yi);color:var(--y);background:var(--yi)}
+.empty{background:var(--soft);border-radius:14px;padding:28px;max-width:560px}
+.note{color:var(--mute);font-size:13px}
+.story-head{max-width:780px;margin:0 auto;padding-bottom:18px}
+.back{display:inline-block;font-weight:600;text-decoration:none;min-height:44px;line-height:44px}
+.hero{margin:8px 0 22px;background:var(--y);padding:10px}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#fff}
+.meta{color:var(--mute);margin:0 0 8px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}
+.bar-in{max-width:780px;margin:0 auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.bar label{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.bar select{min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
+.bar input{width:20px;height:20px;accent-color:var(--ink)}
+.hint{color:var(--mute);font-size:14px;margin-left:auto}
+.txt{max-width:780px;margin:0 auto;padding:32px max(5vw,16px) 8px;font:400 clamp(19px,2.3vw,22px)/1.75 Literata,Georgia,serif}
+.s{border-radius:4px;transition:background .3s}
+.s.now{background:var(--hl)}
+.s .en{display:none}
+.txt.tr .s{display:block;margin-bottom:18px}
+.txt.tr .s .en{display:block;font:15px/1.45 "Instrument Sans",sans-serif;color:var(--mute);margin-top:2px}
+.w{cursor:pointer;border-radius:3px;padding:0 1px}
+.w:hover{background:var(--soft)}
+.w.sv{text-decoration:underline 2px dotted var(--ink);text-underline-offset:5px}
+.txt.gcol .w.g-m,.g-m{color:var(--gm)}.txt.gcol .w.g-f,.g-f{color:var(--gf)}.txt.gcol .w.g-n,.g-n{color:var(--gn)}
+.txt:not(.gcol) .w.g-m,.txt:not(.gcol) .w.g-f,.txt:not(.gcol) .w.g-n{color:inherit}
+.card .g-m{color:#164a96}.card .g-f{color:#a50f27}.card .g-n{color:#0e6339}
+.sh-pl{margin:0 0 10px;font-size:15px}
+.sh-mn{background:var(--soft);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px}.sh-mn p{margin:0 0 6px}.sh-mn p:last-child{margin:0}
+.leg{font-size:13px}
+.arts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 16px;position:relative}
+.art{min-height:56px;border-radius:12px;border:2px solid currentColor;background:#fff;font:800 22px Literata,serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.art small{font:400 12px "Instrument Sans";color:#5e5b53;margin-top:4px}
+.plu,.hook{position:relative;margin:10px 0 0;font-size:16px}.card .verdict{margin:0 0 10px}.hook{background:rgba(255,255,255,.55);padding:10px 12px;border-radius:8px}
+.gap{border-bottom:2px solid currentColor;padding:0 4px}
+.gxs{font:18px/1.6 Literata,serif;margin:6px 0}.gxs.big{font-size:20px;position:relative}
+.gxbox{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:12px}.gxbox .typ input{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.gacts{margin-top:16px}.gcard .gacts .btn{margin-top:0}
+.pls{display:block;font:400 13px "Instrument Sans";color:var(--mute)}
+.gidx{display:grid;gap:0;margin-top:18px}.gi{border-top:1.5px solid var(--ink);padding:16px 0 20px}.gi .chips{margin-top:10px}
+.w.gm{background:linear-gradient(transparent 58%,var(--y) 58%)}
+.w.sel{background:var(--y);color:var(--yi)}
+.gram,.quiz{max-width:780px;margin:0 auto}
+.gcard{border-top:2px solid var(--ink);padding:18px 0 26px}
+.gcard p{margin:0;max-width:66ch}
+.gin,.gex{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.gjump{display:block;text-align:left;border:0;background:transparent;padding:0;cursor:pointer;font:17px/1.5 Literata,serif}
+.gjump:hover{text-decoration:underline}
+mark{background:linear-gradient(transparent 55%,var(--y) 55%);color:inherit;font-weight:600}
+.gtr{display:block;color:var(--mute);font-size:14px}
+.gex li span[lang]{font:17px/1.5 Literata,serif}
+.gcard .btn{margin-top:16px}
+.q{margin-bottom:24px}
+.q p{font-weight:600;margin:0 0 10px;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{background:var(--y);color:var(--yi);border-color:var(--y);font-weight:600}
+.opt.no{border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+#score{font-weight:700;margin:4px 0 12px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 12px 12px}
+.sh-in{position:relative;max-width:620px;margin:0 auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:16px;padding:20px 22px;box-shadow:0 20px 50px -10px rgba(0,0,0,.45)}
+.sh-pos{margin:0;color:var(--mute);font-size:14px}
+.sh-w{margin:2px 0 4px;font:800 30px/1.15 Literata,serif;padding-right:40px}
+.sh-w small{font:400 17px Literata,serif;color:var(--mute)}
+.sh-en{font-size:19px;font-weight:600;margin:0 0 10px}
+.sh-s{color:var(--mute);font-size:15px;margin:0 0 14px;border-left:3px solid var(--y);padding-left:10px}
+.sh-act{display:flex;gap:10px;flex-wrap:wrap}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:transparent;font-size:26px;cursor:pointer;border-radius:50%}
+.wrap{max-width:960px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.de{font:600 18px Literata,serif}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1.5px solid var(--line);white-space:nowrap}
+.tag.tricky{border-color:var(--red);color:var(--red)}.tag.known{background:var(--y);border-color:var(--y);color:var(--yi)}.tag.new{border-style:dashed}
+.nowrap{white-space:nowrap}
+.del{border:0;background:transparent;color:var(--mute);cursor:pointer;min-height:44px;padding:0 6px;text-decoration:underline}
+.rv{max-width:680px;margin:0 auto}
+.rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.rstats div{background:var(--soft);border-radius:12px;padding:14px}
+.rstats b{display:block;font:800 clamp(26px,5vw,36px)/1 Literata,serif}
+.rstats span{font-size:13px;color:var(--mute)}
+.fc{margin:8px 0 24px}
+.fcr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:110px}
+.fcb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mute);gap:4px}
+.fcb i{display:block;width:100%;max-width:44px;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
+.fcb b{color:var(--ink);font-size:13px}
+.how{color:var(--mute);font-size:15px;max-width:62ch}
+.card{background:var(--y);color:var(--yi);padding:34px 30px;margin:18px 0;position:relative;min-height:270px;box-shadow:0 14px 22px -14px rgba(0,0,0,.6)}
+.card::before{content:"";position:absolute;inset:10px;border:1.5px solid var(--yi);pointer-events:none}
+.card .pos{margin:0;font-size:14px;font-weight:600}
+.lem{font:800 clamp(32px,7vw,46px)/1.1 Literata,serif;margin:8px 0 14px}
+.ctx{font:17px/1.6 Literata,serif;margin:0;position:relative}
+.ctxen{font-size:14px;margin:6px 0 0;opacity:.75}
+.mean{font-size:22px;font-weight:700;margin:18px 0 0;padding-top:14px;border-top:1.5px solid var(--yi)}
+.typ{position:relative;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.typ input{flex:1 1 200px;min-height:48px;border:1.5px solid var(--yi);border-radius:10px;padding:0 14px;font-size:18px;background:#fff;color:#151513}
+.verdict{font-weight:700;margin:14px 0 0;position:relative}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades button{min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.grades button small{font-weight:400;color:var(--mute);font-size:13px}
+.grades button.sug{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.keys{color:var(--mute);font-size:13px;margin-top:14px}
+@media(max-width:760px){.gen-in{grid-template-columns:minmax(0,1fr)}}
+.gtab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:14;writing-mode:vertical-rl;background:var(--ink);color:var(--bg);border:0;border-radius:10px 0 0 10px;padding:18px 10px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:-4px 6px 16px -8px rgba(0,0,0,.5)}
+.gtab span{writing-mode:horizontal-tb;background:var(--y);color:var(--yi);border-radius:999px;font-size:12px;width:22px;height:22px;display:grid;place-items:center}
+body.gopen .gtab{right:440px}
+.gpanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:15;background:var(--bg);border-left:1.5px solid var(--ink);overflow-y:auto;padding:22px 26px 40px;box-shadow:-18px 0 40px -24px rgba(0,0,0,.5)}
+.gpanel[hidden]{display:none}
+.gp-h{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-22px;background:var(--bg);padding:10px 0 6px;margin-top:-10px;z-index:1}
+.gp-h h2{margin:0}.gp-h .x{position:static}
+.gp-sub{color:var(--mute);font-size:14px;margin:0 0 6px}
+.gbar{display:none}
+@media(min-width:1100px){body.gopen main,body.gopen .top{margin-right:440px}}
+@media(max-width:1099px){body.gopen{overflow:hidden}body.gopen .gtab{display:none}}
+@media(max-width:700px){.gtab{display:none}.gbar{display:inline-flex}}
+.apps .appg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.appc{background:var(--soft);border-radius:16px;padding:20px 22px}
+.appc p,.appc ol{margin:0 0 12px;color:var(--ink)}.appc ol{padding-left:20px}.appc li{margin-bottom:6px}
+@media(max-width:860px){.apps .appg{grid-template-columns:minmax(0,1fr)}}
+body.app .top{-webkit-app-region:drag;app-region:drag;padding-left:max(88px,5vw)}
+body.app .top a,body.app .top button{-webkit-app-region:no-drag;app-region:no-drag}
+.pill{min-height:36px;align-self:center;border-radius:999px;border:1.5px solid var(--yi);background:transparent;color:var(--yi);font-weight:600;font-size:14px;padding:0 12px;cursor:pointer;margin-left:6px}
+.pill.ok{border-color:transparent;opacity:.75}.pill.tap,.pill.error{background:var(--yi);color:var(--y)}
+.appc textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);resize:vertical}
+@media(max-width:600px){.top{padding:10px 12px;gap:4px 10px}.logo{font-size:22px}.nav a{padding:6px 10px;min-height:40px;font-size:15px}.pill{min-height:34px;font-size:13px}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(520px,92vw);box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+@media(max-width:600px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ct{font-size:17px}.cover{padding:18px 14px 14px 20px;gap:8px}.cm{font-size:12px}.hint{display:none}.rstats{grid-template-columns:repeat(2,minmax(0,1fr))}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font:13px "Instrument Sans"}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#library">Lesezeit</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#library" data-n="library">Library</a>
+    <a href="#words" data-n="words">My words</a>
+    <a href="#grammar" data-n="grammar">Grammar</a>
+    <a href="#review" data-n="review">Review <span class="badge" id="dueb" hidden></span></a>
+    <button id="syncpill" class="pill off" hidden>Sign in</button>
+  </nav>
+</header>
+<main id="view"></main>
+<div id="sheet" class="sheet" hidden role="dialog" aria-label="Word details">
+  <div class="sh-in">
+    <button class="x" id="shx" aria-label="Close">×</button>
+    <p class="sh-pos" id="shpos"></p>
+    <p class="sh-w"><span id="shw"></span> <small id="shl"></small></p>
+    <p class="sh-en" id="shen"></p>
+    <p class="sh-pl" id="shpl" hidden></p>
+    <div class="sh-mn" id="shmn" hidden></div>
+    <p class="sh-s" id="shs"></p>
+    <div class="sh-act"><button id="shsay" class="btn">Listen</button><button id="shsave" class="btn pri">Save word</button></div>
+  </div>
+</div>
+<script>
+{
+/*DATA*/
+const D={
+"in":"in|in|preposition","und":"und|and|conjunction","aber":"aber|but|conjunction",
+"die":"die|the (feminine / plural)|article","der":"der|the (masculine); of the|article","das":"das|the (neuter); that, this|article",
+"den":"der|the (masculine accusative)|article","dem":"der|the (dative)|article",
+"ein":"ein|a, an; also a separable verb prefix (lädt … ein = invites)|article","eine":"ein|a, an (feminine)|article","einen":"ein|a, an (masculine accusative)|article","einer":"ein|a, an (feminine dative)|article","einem":"ein|a, an (dative)|article","eines":"eines Tages|one (… day)|phrase",
+"sie":"sie|she; they|pronoun","er":"er|he|pronoun","es":"es|it|pronoun","ihn":"er|him|pronoun","ihm":"er|(to) him|pronoun",
+"ihr":"ihr|her; (to) her|pronoun","ihre":"ihr|her; your (formal: Ihre)|pronoun","ihren":"ihr|her (dative plural)|pronoun","ihres":"ihr|of her (genitive)|pronoun",
+"sein":"sein|his|pronoun","seine":"sein|his|pronoun","seinem":"sein|his (dative)|pronoun","seinen":"sein|his (accusative)|pronoun","seiner":"sein|his (feminine dative)|pronoun",
+"meine":"mein|my|pronoun","sich":"sich|oneself, himself, herself (reflexive)|pronoun","man":"man|one, you (people in general)|pronoun","wer":"wer|whoever, who|pronoun",
+"alles":"alles|everything, all|pronoun","andere":"andere|other(s)|pronoun","viele":"viele|many|pronoun","jeden":"jeder|every|pronoun","diesen":"dieser|this|pronoun",
+"so":"so|so|adverb","mit":"mit|with; by (transport)|preposition","nach":"nach|to (places); after; of (smell)|preposition","zu":"zu|to|preposition",
+"zur":"zu der|to the|preposition","zum":"zu dem|to the; for (zum Tee = for tea)|preposition","um":"um|at (time)|preposition","am":"an dem|on the; at the; by the|preposition","im":"in dem|in the; at the|preposition",
+"auf":"auf|on, onto; to (an event)|preposition","aus":"aus|from; made of|preposition","bei":"bei|at (someone's place)|preposition","für":"für|for|preposition","neben":"neben|next to|preposition",
+"vor":"vor|in front of, outside; vor allem = above all|preposition","allem":"vor allem|above all|phrase","nähe":"die Nähe|vicinity (in der Nähe = near)|noun",
+"als":"als|when; than; as|conjunction","dass":"dass|that|conjunction","denn":"denn|because, since|conjunction","weil":"weil|because (verb goes to the end)|conjunction","obwohl":"obwohl|although|conjunction","bevor":"bevor|before|conjunction",
+"dann":"dann|then|adverb","sehr":"sehr|very|adverb","schon":"schon|already|adverb","jetzt":"jetzt|now|adverb","nur":"nur|only|adverb","sogar":"sogar|even|adverb","nicht":"nicht|not|adverb","überhaupt":"überhaupt|at all (überhaupt nicht = not at all)|adverb",
+"bereits":"bereits|already|adverb","endlich":"endlich|finally|adverb","später":"später|later|adverb","sofort":"sofort|immediately|adverb","lieber":"lieber|rather, preferably|adverb","überall":"überall|everywhere|adverb","heute":"heute|today; nowadays|adverb","anfangs":"anfangs|at first|adverb","plötzlich":"plötzlich|suddenly|adverb","zurück":"zurück|back|adverb",
+"gut":"gut|good, well|adjective","genauer":"genau|more carefully, more precisely|adjective","schnell":"schnell|quickly, fast|adjective","hause":"nach Hause|home (going home)|phrase",
+"ist":"sein|is|verb","sind":"sein|are|verb","war":"sein|was|verb","hat":"haben|has|verb","hatte":"haben|had|verb","hatten":"haben|had (plural)|verb","wurde":"werden|was (passive); became|verb",
+"muss":"müssen|must, has to|verb","möchte":"möchten|would like to|verb","wollte":"wollen|wanted to|verb","sollte":"sollen|was supposed to|verb","mag":"mögen|likes|verb",
+"lena":"Lena|Lena (name)|name","wohnt":"wohnen|lives|verb","köln":"Köln|Cologne|place","morgen":"der Morgen|morning|noun","trinkt":"trinken|drinks|verb","kaffee":"der Kaffee|coffee|noun","geht":"gehen|goes, walks|verb","arbeit":"die Arbeit|work|noun","arbeitet":"arbeiten|works|verb","bäckerei":"die Bäckerei|bakery|noun","klein":"klein|small|adjective","schön":"schön|beautiful, nice|adjective","backt":"backen|bakes|verb","brot":"das Brot|bread|noun","brötchen":"das Brötchen|bread roll(s)|noun","kunden":"der Kunde|customers|noun","freundlich":"freundlich|friendly|adjective","zwölf":"zwölf|twelve|number","uhr":"die Uhr|o'clock; clock|noun","isst":"essen|eats|verb","käse":"der Käse|cheese|noun","nachmittag":"der Nachmittag|afternoon|noun","fährt":"fahren|rides, drives, goes|verb","fahrrad":"das Fahrrad|bicycle|noun","müde":"müde|tired|adjective","glücklich":"glücklich|happy|adjective",
+"herr":"der Herr|Mr; gentleman|noun","herrn":"der Herr|Mr (dative / accusative)|noun","weber":"Weber|Weber (surname)|name","webers":"Weber|Weber's|name","neuen":"neu|new|adjective","nachbarn":"der Nachbar|neighbour (accusative); neighbours|noun","nachbar":"der Nachbar|neighbour|noun","heißt":"heißen|is called|verb","tarek":"Tarek|Tarek (name)|name","kommt":"kommen|comes; goes (into)|verb","ägypten":"Ägypten|Egypt|place","spricht":"sprechen|speaks|verb","deutsch":"Deutsch|German (language)|noun","katze":"die Katze|cat|noun","schwarz":"schwarz|black|adjective","neugierig":"neugierig|curious|adjective","tages":"der Tag|day (eines Tages = one day)|noun","sitzt":"sitzen|sits, is sitting|verb","küche":"die Küche|kitchen|noun","lacht":"lachen|laughs|verb","klingelt":"klingeln|rings the doorbell|verb","sagt":"sagen|says|verb","lädt":"einladen|invites (lädt … ein)|verb","tee":"der Tee|tea|noun","freunde":"der Freund|friends|noun",
+"freitag":"der Freitag|Friday|noun","jonas":"Jonas|Jonas (name)|name","berlin":"Berlin|Berlin|place","fahren":"fahren|to travel, to go (by vehicle)|verb","zug":"der Zug|train|noun","abfahren":"abfahren|to depart|verb","anzeigetafel":"die Anzeigetafel|departure board|noun","stand":"stehen|stood; said (on a sign)|verb","verspätung":"die Verspätung|delay|noun","minuten":"die Minute|minutes|noun","genervt":"genervt|annoyed|adjective","vorstellungsgespräch":"das Vorstellungsgespräch|job interview|noun","kaufte":"kaufen|bought|verb","brezel":"die Brezel|pretzel|noun","setzte":"sich setzen|sat down|verb","bank":"die Bank|bench; bank|noun","saß":"sitzen|sat|verb","ältere":"älter|older, elderly|adjective","frau":"die Frau|woman; Mrs|noun","großen":"groß|big, large|adjective","koffer":"der Koffer|suitcase|noun","erzählte":"erzählen|told|verb","enkelin":"die Enkelin|granddaughter|noun","besuchen":"besuchen|to visit|verb","zeit":"die Zeit|time|noun","verging":"vergehen|passed (of time)|verb","ende":"das Ende|end|noun","kam":"kommen|came, arrived|verb","pünktlich":"pünktlich|on time|adjective","gespräch":"das Gespräch|conversation; interview|noun","bekam":"bekommen|got, received|verb","job":"der Job|job|noun",
+"november":"der November|November|noun","öffnen":"öffnen|open|verb","deutschland":"Deutschland|Germany|place","weihnachtsmärkte":"der Weihnachtsmarkt|Christmas markets|noun","mia":"Mia|Mia (name)|name","bruder":"der Bruder|brother|noun","paul":"Paul|Paul (name)|name","gehen":"gehen|go|verb","samstagabend":"der Samstagabend|Saturday evening|noun","markt":"der Markt|market|noun","dom":"der Dom|cathedral|noun","riecht":"riechen|smells|verb","zimt":"der Zimt|cinnamon|noun","gebrannten":"gebrannt|roasted, candied|adjective","mandeln":"die Mandel|almonds|noun","kleinen":"klein|small, little|adjective","holzhütten":"die Holzhütte|wooden huts, stalls|noun","lichtern":"das Licht|lights|noun","geschmückt":"schmücken|decorated|verb","bratwurst":"die Bratwurst|grilled sausage|noun","essen":"essen|to eat|verb","kauft":"kaufen|buys|verb","becher":"der Becher|mug, cup|noun","glühwein":"der Glühwein|mulled wine|noun","zwei":"zwei|two|number","euro":"der Euro|euro(s)|noun","pfand":"das Pfand|deposit (on bottles, mugs)|noun","bezahlen":"bezahlen|to pay|verb","findet":"finden|finds|verb","hütte":"die Hütte|hut, stall|noun","handgemachten":"handgemacht|handmade|adjective","kerzen":"die Kerze|candles|noun","rote":"rot|red|adjective","kerze":"die Kerze|candle|noun","mutter":"die Mutter|mother|noun","kalt":"kalt|cold|adjective","stimmung":"die Stimmung|mood, atmosphere|noun","warm":"warm|warm|adjective","fröhlich":"fröhlich|cheerful|adjective","abend":"der Abend|evening|noun",
+"deutschen":"deutsch|German|adjective","großstadt":"die Großstadt|big city|noun","wohnung":"die Wohnung|flat, apartment|noun","sucht":"suchen|looks for|verb","braucht":"brauchen|needs|verb","geduld":"die Geduld|patience|noun","sara":"Sara|Sara (name)|name","dreißig":"dreißig|thirty|number","anzeigen":"die Anzeige|ads, listings|noun","beantwortet":"beantworten|answered|verb","besichtigung":"die Besichtigung|viewing (of a flat)|noun","eingeladen":"einladen|invited|verb","ankam":"ankommen|arrived|verb","standen":"stehen|stood; were (standing)|verb","zwanzig":"zwanzig|twenty|number","leute":"die Leute|people|noun","tür":"die Tür|door|noun","hell":"hell|bright|adjective","balkon":"der Balkon|balcony|noun","lag":"liegen|was located, lay|verb","universität":"die Universität|university|noun","vermieter":"der Vermieter|landlord|noun","verlangte":"verlangen|demanded, asked for|verb","mappe":"die Mappe|folder|noun","gehaltsnachweisen":"der Gehaltsnachweis|proof of income, payslips|noun","schufa-auskunft":"die Schufa-Auskunft|Schufa credit report|noun","kurzen":"kurz|short|adjective","anschreiben":"das Anschreiben|cover letter|noun","vorbereitet":"vorbereiten|prepared|verb","freundin":"die Freundin|(female) friend; girlfriend|noun","tipp":"der Tipp|tip, advice|noun","gegeben":"geben|given|verb","wochen":"die Woche|weeks|noun","klingelte":"klingeln|rang|verb","handy":"das Handy|mobile phone|noun","bekommen":"bekommen|got, received|verb","beworben":"sich bewerben|applied|verb","feierte":"feiern|celebrated|verb","freunden":"der Freund|friends (dative)|noun","boden":"der Boden|floor|noun","leeren":"leer|empty|adjective","wohnzimmers":"das Wohnzimmer|of the living room|noun",
+"kenji":"Kenji|Kenji (name)|name","zog":"ziehen|moved|verb","verstand":"verstehen|understood|verb","müllsystem":"das Müllsystem|waste system|noun","vier":"vier|four|number","verschiedene":"verschieden|different|adjective","eimer":"der Eimer|bins, buckets|noun","gelbe":"gelb|yellow|adjective","sack":"der Sack|sack, bag|noun","verpackungen":"die Verpackung|packaging|noun","plastik":"das Plastik|plastic|noun","metall":"das Metall|metal|noun","erklärte":"erklären|explained|verb","mitbewohnerin":"die Mitbewohnerin|(female) flatmate|noun","papier":"das Papier|paper|noun","blaue":"blau|blue|adjective","tonne":"die Tonne|bin|noun","essensreste":"der Essensrest|food scraps|noun","braune":"braun|brown|adjective","gehört":"gehören|belongs|verb","restmüll":"der Restmüll|general waste|noun","glasflaschen":"die Glasflasche|glass bottles|noun","bringt":"bringen|brings, takes|verb","container":"der Container|bottle bank, container|noun","sonntag":"der Sonntag|Sunday|noun","lärm":"der Lärm|noise|noun","stört":"stören|disturbs|verb","flaschen":"die Flasche|bottles|noun","bekommt":"bekommen|gets|verb","supermarkt":"der Supermarkt|supermarket|noun","fand":"finden|found, thought|verb","absurd":"absurd|absurd|adjective","trennt":"trennen|separates, sorts|verb","müll":"der Müll|rubbish, waste|noun"
+};
+const STORIES=[
+{id:"koeln",level:"A1",title:"Ein Morgen in Köln",topic:"Daily life",min:2,s:[
+["Lena wohnt in Köln.","Lena lives in Cologne."],
+["Jeden Morgen trinkt sie einen Kaffee.","Every morning she drinks a coffee."],
+["Dann geht sie zur Arbeit.","Then she goes to work."],
+["Sie arbeitet in einer Bäckerei.","She works in a bakery."],
+["Die Bäckerei ist klein, aber sehr schön.","The bakery is small but very nice."],
+["Lena backt Brot und Brötchen.","Lena bakes bread and rolls."],
+["Die Kunden sind freundlich.","The customers are friendly."],
+["Um zwölf Uhr isst sie ein Brötchen mit Käse.","At twelve o'clock she eats a roll with cheese."],
+["Am Nachmittag fährt sie mit dem Fahrrad nach Hause.","In the afternoon she rides her bike home."],
+["Sie ist müde, aber glücklich.","She is tired but happy."]],
+quiz:[{q:"Wo arbeitet Lena?",o:["In einer Bäckerei","In einem Café","In einem Supermarkt"],a:0},{q:"Was isst sie um zwölf Uhr?",o:["Ein Stück Kuchen","Ein Brötchen mit Käse","Eine Suppe"],a:1},{q:"Wie fährt sie nach Hause?",o:["Mit dem Bus","Mit dem Auto","Mit dem Fahrrad"],a:2}]},
+{id:"nachbar",level:"A1",title:"Der neue Nachbar",topic:"Neighbours",min:2,s:[
+["Herr Weber hat einen neuen Nachbarn.","Mr Weber has a new neighbour."],
+["Der Nachbar heißt Tarek.","The neighbour is called Tarek."],
+["Er kommt aus Ägypten und spricht schon gut Deutsch.","He comes from Egypt and already speaks good German."],
+["Tarek hat eine Katze.","Tarek has a cat."],
+["Die Katze ist schwarz und sehr neugierig.","The cat is black and very curious."],
+["Eines Tages sitzt die Katze in Herrn Webers Küche.","One day the cat is sitting in Mr Weber's kitchen."],
+["Herr Weber lacht.","Mr Weber laughs."],
+["Er klingelt bei Tarek.","He rings Tarek's doorbell."],
+["„Ihre Katze mag meine Küche“, sagt er.","“Your cat likes my kitchen,” he says."],
+["Tarek lädt ihn zum Tee ein.","Tarek invites him in for tea."],
+["Jetzt sind sie Freunde.","Now they are friends."]],
+quiz:[{q:"Woher kommt Tarek?",o:["Aus der Türkei","Aus Ägypten","Aus Marokko"],a:1},{q:"Wie ist die Katze?",o:["Schwarz und neugierig","Weiß und müde","Klein und laut"],a:0},{q:"Was macht Tarek am Ende?",o:["Er ruft die Polizei","Er kauft eine neue Katze","Er lädt Herrn Weber zum Tee ein"],a:2}]},
+{id:"zug",level:"A2",title:"Verspätung am Hauptbahnhof",topic:"Travel",min:3,s:[
+["Am Freitag wollte Jonas nach Berlin fahren.","On Friday Jonas wanted to travel to Berlin."],
+["Sein Zug sollte um 9:15 Uhr abfahren.","His train was supposed to leave at 9:15."],
+["Aber auf der Anzeigetafel stand: „Verspätung: 40 Minuten“.","But the departure board said: “Delay: 40 minutes”."],
+["Jonas war genervt, denn er hatte um 14 Uhr ein Vorstellungsgespräch.","Jonas was annoyed, because he had a job interview at 2 pm."],
+["Er kaufte sich eine Brezel und setzte sich auf eine Bank.","He bought himself a pretzel and sat down on a bench."],
+["Neben ihm saß eine ältere Frau mit einem großen Koffer.","Next to him sat an older woman with a big suitcase."],
+["Sie erzählte ihm, dass sie ihre Enkelin besuchen wollte.","She told him that she wanted to visit her granddaughter."],
+["Die Zeit verging schnell.","The time passed quickly."],
+["Am Ende hatte der Zug nur 25 Minuten Verspätung.","In the end the train was only 25 minutes late."],
+["Jonas kam pünktlich zu seinem Gespräch – und bekam den Job.","Jonas arrived on time for his interview – and got the job."]],
+quiz:[{q:"Warum war Jonas genervt?",o:["Der Zug hatte Verspätung","Er hatte kein Ticket","Es regnete"],a:0},{q:"Wen wollte die Frau besuchen?",o:["Ihren Sohn","Ihre Enkelin","Ihre Schwester"],a:1},{q:"Wie viele Minuten Verspätung hatte der Zug am Ende?",o:["40","15","25"],a:2}]},
+{id:"markt",level:"A2",title:"Abend auf dem Weihnachtsmarkt",topic:"Seasonal",min:3,s:[
+["Ende November öffnen in Deutschland die Weihnachtsmärkte.","At the end of November, the Christmas markets open in Germany."],
+["Mia und ihr Bruder Paul gehen am Samstagabend auf den Markt am Dom.","On Saturday evening Mia and her brother Paul go to the market by the cathedral."],
+["Überall riecht es nach Zimt und gebrannten Mandeln.","Everywhere it smells of cinnamon and roasted almonds."],
+["Die kleinen Holzhütten sind mit Lichtern geschmückt.","The little wooden stalls are decorated with lights."],
+["Paul möchte sofort eine Bratwurst essen.","Paul wants to eat a bratwurst right away."],
+["Mia kauft lieber einen Becher Glühwein.","Mia would rather buy a mug of mulled wine."],
+["Für den Becher muss sie zwei Euro Pfand bezahlen.","She has to pay a two-euro deposit for the mug."],
+["Später findet sie eine Hütte mit handgemachten Kerzen.","Later she finds a stall with handmade candles."],
+["Sie kauft eine rote Kerze für ihre Mutter.","She buys a red candle for her mother."],
+["Es ist kalt, aber die Stimmung ist warm und fröhlich.","It is cold, but the atmosphere is warm and cheerful."]],
+quiz:[{q:"Was möchte Paul essen?",o:["Gebrannte Mandeln","Eine Bratwurst","Eine Brezel"],a:1},{q:"Warum bezahlt Mia zwei Euro extra?",o:["Pfand für den Becher","Für eine Kerze","Für den Eintritt"],a:0},{q:"Für wen ist die rote Kerze?",o:["Für Paul","Für eine Freundin","Für ihre Mutter"],a:2}]},
+{id:"wohnung",level:"B1",title:"Die Wohnungssuche",topic:"Housing",min:4,s:[
+["Wer in einer deutschen Großstadt eine Wohnung sucht, braucht vor allem Geduld.","Anyone looking for a flat in a big German city needs, above all, patience."],
+["Sara hatte schon dreißig Anzeigen beantwortet, bevor sie endlich zu einer Besichtigung eingeladen wurde.","Sara had already answered thirty listings before she was finally invited to a viewing."],
+["Als sie ankam, standen bereits zwanzig Leute vor der Tür.","When she arrived, twenty people were already standing outside the door."],
+["Die Wohnung war hell, hatte einen Balkon und lag in der Nähe der Universität.","The flat was bright, had a balcony and was near the university."],
+["Der Vermieter verlangte eine Mappe mit Gehaltsnachweisen, einer Schufa-Auskunft und einem kurzen Anschreiben.","The landlord asked for a folder with proof of income, a Schufa credit report and a short cover letter."],
+["Sara hatte alles vorbereitet, weil eine Freundin ihr diesen Tipp gegeben hatte.","Sara had prepared everything, because a friend had given her this tip."],
+["Zwei Wochen später klingelte ihr Handy.","Two weeks later her phone rang."],
+["Sie hatte die Wohnung bekommen, obwohl so viele andere sich beworben hatten.","She had got the flat, although so many others had applied."],
+["Am Abend feierte sie mit ihren Freunden – auf dem Boden ihres leeren Wohnzimmers.","In the evening she celebrated with her friends – on the floor of her empty living room."]],
+quiz:[{q:"Wie viele Anzeigen hatte Sara beantwortet?",o:["Zehn","Zwanzig","Dreißig"],a:2},{q:"Was verlangte der Vermieter?",o:["Eine Mappe mit Unterlagen","Drei Monatsmieten in bar","Ein Foto von Sara"],a:0},{q:"Wo feierte Sara?",o:["In einem Restaurant","Auf dem Boden ihres Wohnzimmers","Auf dem Balkon"],a:1}]},
+{id:"muell",level:"B1",title:"Mülltrennung für Anfänger",topic:"Living in Germany",min:4,s:[
+["Als Kenji nach Deutschland zog, verstand er das Müllsystem überhaupt nicht.","When Kenji moved to Germany, he didn't understand the waste system at all."],
+["In seiner Küche standen plötzlich vier verschiedene Eimer.","Suddenly there were four different bins in his kitchen."],
+["„Der gelbe Sack ist für Verpackungen aus Plastik und Metall“, erklärte ihm seine Mitbewohnerin.","“The yellow bag is for plastic and metal packaging,” his flatmate explained."],
+["„Papier kommt in die blaue Tonne, Essensreste in die braune.“","“Paper goes in the blue bin, food scraps in the brown one.”"],
+["„Alles andere gehört in den Restmüll.“","“Everything else belongs in general waste.”"],
+["Glasflaschen bringt man zum Container, aber nicht am Sonntag, weil der Lärm die Nachbarn stört.","Glass bottles go to the bottle bank, but not on Sunday, because the noise disturbs the neighbours."],
+["Für viele Flaschen bekommt man im Supermarkt sogar Pfand zurück.","For many bottles you even get a deposit back at the supermarket."],
+["Anfangs fand Kenji das alles absurd.","At first Kenji found all of this absurd."],
+["Heute trennt er seinen Müll genauer als seine Mitbewohnerin.","Today he sorts his rubbish more carefully than his flatmate."]],
+quiz:[{q:"Was kommt in die blaue Tonne?",o:["Papier","Plastik","Glas"],a:0},{q:"Warum bringt man am Sonntag kein Glas zum Container?",o:["Der Container ist voll","Der Lärm stört die Nachbarn","Der Supermarkt ist geschlossen"],a:1},{q:"Wie trennt Kenji heute seinen Müll?",o:["Gar nicht","Genauso wie früher","Genauer als seine Mitbewohnerin"],a:2}]}
+];
+const GRAM={
+koeln:[
+{t:"Present tense of regular verbs",x:"Most German verbs take the stem plus an ending: ich wohn-e, du wohn-st, er/sie/es wohn-t, wir wohn-en, ihr wohn-t, sie/Sie wohn-en. If the stem ends in -t or -d, an extra -e- keeps it pronounceable: sie arbeit-e-t.",at:[0,1,3,5],hl:["wohnt","trinkt","arbeitet","backt"],ex:[["Ich wohne in Bonn.","I live in Bonn."],["Du arbeitest heute lange.","You're working late today."],["Wir trinken Tee.","We drink tea."]]},
+{t:"The verb comes second",x:"In a German main clause the conjugated verb is always the second element. When a sentence starts with a time phrase like Jeden Morgen or Am Nachmittag, the subject moves behind the verb: Jeden Morgen trinkt sie … (never: Jeden Morgen sie trinkt).",at:[1,2,7,8],hl:["trinkt","geht","isst","fährt"],ex:[["Heute habe ich keine Zeit.","Today I don't have time."],["Am Abend kocht er Pasta.","In the evening he cooks pasta."]]},
+{t:"Verbs with a vowel change",x:"Some common verbs change their stem vowel in the du and er/sie/es forms: essen → du isst, sie isst (e → i); fahren → du fährst, sie fährt (a → ä). The ich, wir and plural forms stay regular.",at:[7,8],hl:["isst","fährt"],ex:[["Er liest ein Buch. (lesen)","He is reading a book."],["Schläfst du noch? (schlafen)","Are you still asleep?"]]}],
+nachbar:[
+{t:"Accusative after haben",x:"haben takes a direct object in the accusative. Only masculine nouns change visibly: der → den, ein → einen, and an adjective in front gets -en (einen neuen …). Some masculine nouns, like Nachbar, also add -n: einen Nachbarn. Feminine and neuter stay the same: eine Katze, ein Haus.",at:[0,3],hl:["einen","neuen","nachbarn","eine","katze"],ex:[["Ich habe einen Bruder.","I have a brother."],["Sie hat einen neuen Job.","She has a new job."]]},
+{t:"Possessives: mein, Ihr …",x:"Possessives work like ein: mein (my), dein (your, informal), sein (his), ihr (her, their), Ihr (your, formal, with a capital I). Before a feminine noun they take -e: meine Küche, Ihre Katze.",at:[8],hl:["ihre","meine"],ex:[["Das ist mein Fahrrad.","That is my bike."],["Ist das Ihr Koffer?","Is that your suitcase? (formal)"]]},
+{t:"Separable verbs",x:"Verbs like einladen (to invite) split in a main clause: the conjugated part stays in second position and the prefix jumps to the end. Tarek lädt ihn zum Tee ein. In the infinitive they are written together again: Er möchte ihn einladen.",at:[9],hl:["lädt","ein"],ex:[["Der Zug fährt um neun ab. (abfahren)","The train leaves at nine."],["Ich rufe dich morgen an. (anrufen)","I'll call you tomorrow."]]}],
+zug:[
+{t:"Präteritum (simple past)",x:"Written stories use the Präteritum. Regular verbs add -te: kaufen → kaufte, erzählen → erzählte. Irregular verbs change their stem and take no ending in the er/sie form: sitzen → saß, kommen → kam, vergehen → verging. Learn haben → hatte and sein → war first.",at:[3,4,5,6,7,9],hl:["war","hatte","kaufte","setzte","saß","erzählte","verging","kam","bekam"],ex:[["Wir spielten Karten.","We played cards."],["Sie ging nach Hause.","She went home."]]},
+{t:"Modal verbs in the past",x:"wollen and sollen form the Präteritum with -te: wollte (wanted to), sollte (was supposed to). The main verb goes to the end as an infinitive: Jonas wollte nach Berlin fahren.",at:[0,1,6],hl:["wollte","sollte","fahren","abfahren","besuchen"],ex:[["Ich musste früh aufstehen.","I had to get up early."],["Wir konnten nicht kommen.","We couldn't come."]]},
+{t:"denn vs. dass",x:"Both join clauses, but they treat the verb differently. denn (because) keeps normal word order: …, denn er hatte ein Gespräch. dass (that) starts a subordinate clause and sends the verb to the end: …, dass sie ihre Enkelin besuchen wollte.",at:[3,6],hl:["denn","hatte","dass","wollte"],ex:[["Ich bleibe zu Hause, denn ich bin krank.","I'm staying home because I'm ill."],["Ich weiß, dass du müde bist.","I know that you're tired."]]}],
+markt:[
+{t:"Wohin? vs. Wo?",x:"Prepositions like auf, an and in take the accusative for a direction (Wohin? where to?) and the dative for a location (Wo? where?). They go auf den Markt (direction, accusative); the market is am Dom (location, dative: an + dem).",at:[1],hl:["auf","den","markt","am","dom"],ex:[["Ich gehe in die Küche.","I'm going into the kitchen."],["Ich bin in der Küche.","I'm in the kitchen."]]},
+{t:"mit + dative",x:"mit always takes the dative. In the plural, nouns add -n unless they already end in -n or -s, and adjectives end in -en: mit Lichtern, mit handgemachten Kerzen.",at:[3,7],hl:["mit","lichtern","handgemachten","kerzen"],ex:[["Ich fahre mit dem Bus.","I go by bus."],["Sie spricht mit ihren Freunden.","She's talking to her friends."]]},
+{t:"möchten, müssen and lieber",x:"Modal verbs send a second verb to the end as an infinitive: Paul möchte eine Bratwurst essen. Sie muss zwei Euro bezahlen. lieber (rather) after a verb shows preference: Mia kauft lieber Glühwein.",at:[4,5,6],hl:["möchte","essen","muss","bezahlen","lieber"],ex:[["Ich möchte einen Kaffee trinken.","I'd like to drink a coffee."],["Ich trinke lieber Tee.","I'd rather drink tea."]]}],
+wohnung:[
+{t:"Plusquamperfekt (past perfect)",x:"To say something had already happened before another past event, use hatte or war + past participle: Sara hatte schon dreißig Anzeigen beantwortet, bevor … It is the 'one step further back' tense.",at:[1,5,7],hl:["hatte","beantwortet","vorbereitet","gegeben","bekommen","beworben","hatten"],ex:[["Als ich ankam, war der Zug schon abgefahren.","When I arrived, the train had already left."],["Ich hatte das Buch schon gelesen.","I had already read the book."]]},
+{t:"Subordinate clauses: verb to the end",x:"After weil, obwohl, bevor, als and wer, the conjugated verb goes to the very end of its clause. If the subordinate clause comes first, the main clause then starts with its verb: Als sie ankam, standen …",at:[0,1,2,5,7],hl:["wer","sucht","bevor","wurde","als","ankam","standen","weil","obwohl","hatten"],ex:[["Ich lerne Deutsch, weil ich in Köln wohne.","I'm learning German because I live in Cologne."],["Obwohl es regnet, gehen wir spazieren.","Although it's raining, we're going for a walk."]]},
+{t:"Passive with werden",x:"The passive focuses on what happens, not who does it: werden + past participle. In the past: wurde … eingeladen (was invited). In a subordinate clause the werden form moves to the end: …, bevor sie eingeladen wurde.",at:[1],hl:["eingeladen","wurde"],ex:[["Das Haus wurde 1900 gebaut.","The house was built in 1900."],["Die Briefe werden morgen geschickt.","The letters will be sent tomorrow."]]},
+{t:"Genitive",x:"The genitive shows belonging, like English 'of'. Feminine: in der Nähe der Universität (near the university). Masculine and neuter nouns add -s: ihres leeren Wohnzimmers (of her empty living room).",at:[3,8],hl:["universität","ihres","leeren","wohnzimmers"],ex:[["das Auto meines Vaters","my father's car"],["am Ende der Woche","at the end of the week"]]}],
+muell:[
+{t:"als for one past event",x:"For a single event in the past, 'when' is als: Als Kenji nach Deutschland zog, … For repeated events, the present or the future, use wenn: Wenn ich Zeit habe, … Both send the verb to the end.",at:[0],hl:["als","zog"],ex:[["Als ich klein war, wohnte ich in Hamburg.","When I was little, I lived in Hamburg."],["Wenn es regnet, nehme ich den Bus.","Whenever it rains, I take the bus."]]},
+{t:"man, the general 'you'",x:"man means 'one' or 'people in general' and always takes the er/sie/es form: man bringt, man bekommt. German uses it where English says 'you' or uses the passive.",at:[5,6],hl:["man","bringt","bekommt"],ex:[["Hier spricht man Deutsch.","German is spoken here."],["Wie schreibt man das?","How do you spell that?"]]},
+{t:"Comparative + als",x:"To compare, add -er to the adjective and use als (than): genau → genauer als. Many short adjectives also take an umlaut: alt → älter, groß → größer. Irregular: gut → besser, viel → mehr.",at:[8],hl:["genauer","als"],ex:[["Berlin ist größer als Köln.","Berlin is bigger than Cologne."],["Tee ist besser als Kaffee.","Tea is better than coffee."]]},
+{t:"weil: verb to the end",x:"weil (because) starts a subordinate clause, so the conjugated verb moves to the end: …, weil der Lärm die Nachbarn stört.",at:[5],hl:["weil","stört"],ex:[["Ich bin müde, weil ich wenig geschlafen habe.","I'm tired because I slept little."]]}]
+};
+const ART={
+koeln:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3e6"/><stop offset=".65" stop-color="#fcdcb4"/><stop offset="1" stop-color="#ffcb84"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><circle cx="660" cy="140" r="44" fill="#ffe17a"/><g fill="#8b8fa6"><rect x="380" y="200" width="60" height="90"/><rect x="445" y="180" width="45" height="110"/><rect x="495" y="215" width="70" height="75"/><rect x="570" y="195" width="50" height="95"/><rect x="30" y="215" width="80" height="75"/></g><g fill="#4e5368"><rect x="135" y="175" width="140" height="115"/><polygon points="135,185 135,120 147,104 160,38 173,104 185,120 185,185"/><polygon points="225,185 225,120 237,104 250,38 263,104 275,120 275,185"/><rect x="275" y="215" width="95" height="75"/><polygon points="275,216 322,186 370,216"/></g><g stroke="#70758b" stroke-width="3"><line x1="150" y1="130" x2="150" y2="280"/><line x1="170" y1="130" x2="170" y2="280"/><line x1="240" y1="130" x2="240" y2="280"/><line x1="260" y1="130" x2="260" y2="280"/></g><rect y="288" width="800" height="52" fill="#6d9cc6"/><g stroke="#a8c8e4" stroke-width="3" stroke-linecap="round"><line x1="60" y1="305" x2="130" y2="305"/><line x1="300" y1="322" x2="370" y2="322"/><line x1="560" y1="308" x2="610" y2="308"/></g><path d="M380 290 Q445 238 510 290 Q575 238 640 290 Q705 238 770 290" fill="none" stroke="#3b4052" stroke-width="7"/><rect x="380" y="286" width="420" height="7" fill="#3b4052"/><rect y="338" width="800" height="112" fill="#eadcc4"/><rect x="470" y="240" width="300" height="200" fill="#f6f1e7"/><polygon points="455,292 785,292 770,338 470,338" fill="#f5c300"/><g fill="#151513" opacity=".14"><rect x="500" y="292" width="22" height="46"/><rect x="560" y="292" width="22" height="46"/><rect x="620" y="292" width="22" height="46"/><rect x="680" y="292" width="22" height="46"/><rect x="740" y="292" width="22" height="46"/></g><rect x="545" y="256" width="150" height="26" rx="4" fill="#151513"/><ellipse cx="620" cy="269" rx="22" ry="7" fill="#f5c300"/><rect x="495" y="352" width="160" height="78" fill="#2b2f3a"/><g fill="#c98a3d"><ellipse cx="530" cy="412" rx="24" ry="11"/><ellipse cx="575" cy="414" rx="18" ry="10"/><ellipse cx="618" cy="411" rx="24" ry="11"/><circle cx="545" cy="390" r="10"/><circle cx="600" cy="390" r="10"/></g><rect x="675" y="352" width="62" height="88" fill="#c4122f"/><circle cx="725" cy="398" r="3.5" fill="#f5c300"/><rect y="436" width="800" height="14" fill="#d6c3a2"/><ellipse cx="262" cy="440" rx="110" ry="8" fill="#151513" opacity=".15"/><g fill="none" stroke="#151513" stroke-width="5"><circle cx="205" cy="402" r="36"/><circle cx="318" cy="402" r="36"/></g><path d="M205 402 L248 360 L300 360 L318 402 M248 360 L262 402 L205 402 M262 402 L300 360 M240 350 L258 350 M300 360 L296 340 L314 340" fill="none" stroke="#c4122f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g fill="#d79a4b"><rect x="297" y="306" width="9" height="24" rx="4"/><rect x="310" y="302" width="9" height="28" rx="4"/></g><rect x="290" y="322" width="38" height="20" rx="3" fill="#f5c300" stroke="#151513" stroke-width="2"/></svg>`,
+nachbar:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><pattern id="t" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#ffffff"/><rect width="38" height="38" fill="#e4edf2"/></pattern><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc0e8"/><stop offset="1" stop-color="#d7ecf7"/></linearGradient></defs><rect width="800" height="450" fill="#f3e7d2"/><rect y="212" width="800" height="90" fill="url(#t)"/><rect x="470" y="40" width="240" height="160" fill="url(#s)"/><g fill="#9cc28a"><circle cx="520" cy="190" r="30"/><circle cx="565" cy="178" r="38"/><circle cx="650" cy="186" r="34"/></g><rect x="470" y="40" width="240" height="160" fill="none" stroke="#fff" stroke-width="12"/><line x1="590" y1="40" x2="590" y2="200" stroke="#fff" stroke-width="8"/><rect x="455" y="198" width="270" height="12" fill="#e9dcc3"/><rect x="60" y="110" width="250" height="10" fill="#9a6b43"/><rect x="80" y="70" width="34" height="40" rx="6" fill="#f5c300"/><rect x="128" y="62" width="30" height="48" rx="6" fill="#c4122f"/><rect x="172" y="76" width="40" height="34" rx="6" fill="#fff" stroke="#d4c6ad"/><rect x="226" y="66" width="32" height="44" rx="6" fill="#6d9cc6"/><rect y="300" width="800" height="150" fill="#b98d5f"/><rect y="292" width="800" height="16" fill="#e3c79c"/><g stroke="#a27748" stroke-width="3"><line x1="200" y1="308" x2="200" y2="450"/><line x1="400" y1="308" x2="400" y2="450"/><line x1="600" y1="308" x2="600" y2="450"/></g><g fill="#7c5833"><circle cx="185" cy="340" r="5"/><circle cx="415" cy="340" r="5"/><circle cx="585" cy="340" r="5"/><circle cx="615" cy="340" r="5"/></g><ellipse cx="240" cy="296" rx="60" ry="6" fill="#151513" opacity=".15"/><path d="M184 248 Q150 238 152 208" fill="none" stroke="#c4122f" stroke-width="12" stroke-linecap="round"/><path d="M290 228 Q336 240 298 276" fill="none" stroke="#a50f27" stroke-width="9"/><ellipse cx="240" cy="252" rx="56" ry="44" fill="#c4122f"/><ellipse cx="222" cy="236" rx="16" ry="10" fill="#e0475f"/><rect x="214" y="200" width="52" height="14" rx="6" fill="#a50f27"/><circle cx="240" cy="196" r="7" fill="#a50f27"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M150 192 q-12 -18 0 -34 q12 -16 0 -32"/><path d="M170 184 q-10 -15 0 -28"/></g><g stroke="#d9cbb2" stroke-width="2"><path d="M330 262 h44 v18 a22 15 0 0 1 -44 0z" fill="#fff"/><path d="M392 262 h44 v18 a22 15 0 0 1 -44 0z" fill="#fff"/></g><ellipse cx="352" cy="264" rx="20" ry="4" fill="#b5652d"/><ellipse cx="414" cy="264" rx="20" ry="4" fill="#b5652d"/><path d="M612 282 C 668 282 676 226 640 210" fill="none" stroke="#151513" stroke-width="13" stroke-linecap="round"/><ellipse cx="565" cy="252" rx="52" ry="44" fill="#151513"/><ellipse cx="545" cy="292" rx="14" ry="7" fill="#151513"/><ellipse cx="585" cy="292" rx="14" ry="7" fill="#151513"/><polygon points="535,172 541,134 562,156" fill="#151513"/><polygon points="568,156 589,134 595,172" fill="#151513"/><circle cx="565" cy="186" r="36" fill="#151513"/><ellipse cx="551" cy="184" rx="9" ry="11" fill="#f5c300"/><ellipse cx="579" cy="184" rx="9" ry="11" fill="#f5c300"/><ellipse cx="551" cy="185" rx="3" ry="9" fill="#151513"/><ellipse cx="579" cy="185" rx="3" ry="9" fill="#151513"/><polygon points="560,199 570,199 565,205" fill="#e88a9a"/><g stroke="#8b8b8b" stroke-width="1.5"><line x1="540" y1="202" x2="510" y2="198"/><line x1="540" y1="206" x2="512" y2="210"/><line x1="590" y1="202" x2="620" y2="198"/><line x1="590" y1="206" x2="618" y2="210"/></g></svg>`,
+zug:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#e3e8ec"/><path d="M-40 240 Q400 -70 840 240 L840 0 L-40 0Z" fill="#d2dbe3"/><g fill="none" stroke="#9aa6b2" stroke-width="5"><path d="M-40 240 Q400 -70 840 240"/><path d="M-40 270 Q400 -30 840 270"/></g><g stroke="#b7c0c9" stroke-width="2"><line x1="120" y1="60" x2="160" y2="150"/><line x1="260" y1="20" x2="280" y2="120"/><line x1="400" y1="10" x2="400" y2="115"/><line x1="540" y1="20" x2="520" y2="120"/><line x1="680" y1="60" x2="640" y2="150"/></g><rect x="600" y="196" width="230" height="140" rx="34" fill="#fff" stroke="#c9d0d6" stroke-width="3"/><rect x="618" y="216" width="170" height="42" rx="12" fill="#2b3746"/><rect x="600" y="284" width="230" height="10" fill="#c4122f"/><line x1="220" y1="0" x2="220" y2="60" stroke="#6c7783" stroke-width="4"/><rect x="70" y="60" width="300" height="130" rx="6" fill="#1d2a44"/><g fill="#e8edf3" opacity=".85"><rect x="92" y="82" width="62" height="12" rx="2"/><rect x="170" y="82" width="176" height="12" rx="2"/><rect x="92" y="112" width="62" height="12" rx="2"/><rect x="170" y="112" width="112" height="12" rx="2"/><rect x="92" y="142" width="62" height="12" rx="2"/><rect x="170" y="142" width="150" height="12" rx="2"/></g><rect x="292" y="110" width="56" height="16" rx="2" fill="#f5c300"/><line x1="480" y1="10" x2="480" y2="68" stroke="#6c7783" stroke-width="4"/><circle cx="480" cy="105" r="38" fill="#fff" stroke="#151513" stroke-width="6"/><line x1="480" y1="105" x2="480" y2="80" stroke="#151513" stroke-width="5" stroke-linecap="round"/><line x1="480" y1="105" x2="498" y2="114" stroke="#151513" stroke-width="4" stroke-linecap="round"/><rect y="352" width="800" height="98" fill="#bdb7ab"/><rect y="352" width="800" height="7" fill="#f5c300"/><rect y="430" width="800" height="20" fill="#aaa499"/><ellipse cx="340" cy="398" rx="170" ry="9" fill="#151513" opacity=".15"/><rect x="190" y="276" width="290" height="11" rx="4" fill="#8a5a33"/><rect x="214" y="342" width="12" height="54" fill="#5d3d22"/><rect x="446" y="342" width="12" height="54" fill="#5d3d22"/><g fill="#263042"><rect x="254" y="336" width="16" height="56" rx="6"/><rect x="278" y="336" width="16" height="56" rx="6"/></g><g fill="#151513"><ellipse cx="258" cy="393" rx="13" ry="6"/><ellipse cx="290" cy="393" rx="13" ry="6"/></g><rect x="248" y="262" width="50" height="82" rx="20" fill="#2d4a7a"/><circle cx="273" cy="238" r="22" fill="#e7b28c"/><path d="M251 236 a22 22 0 0 1 44 0 q-10 -8 -22 -6 q-12 -2 -22 6z" fill="#3b2a20"/><path d="M292 278 L310 292" stroke="#2d4a7a" stroke-width="14" stroke-linecap="round"/><path d="M302 296 c-14 -18 12 -30 16 -10 c2 -20 30 -8 16 10 c-6 8 -26 8 -32 0z" fill="none" stroke="#9b5a1f" stroke-width="6"/><g fill="#4a3346"><rect x="372" y="336" width="16" height="56" rx="6"/><rect x="396" y="336" width="16" height="56" rx="6"/></g><g fill="#151513"><ellipse cx="378" cy="393" rx="12" ry="6"/><ellipse cx="406" cy="393" rx="12" ry="6"/></g><rect x="366" y="258" width="52" height="86" rx="20" fill="#7d4f6e"/><circle cx="392" cy="232" r="23" fill="#e6e2da"/><circle cx="392" cy="208" r="10" fill="#e6e2da"/><circle cx="392" cy="240" r="18" fill="#f0c4a0"/><rect x="432" y="300" width="72" height="90" rx="10" fill="#c4122f"/><path d="M452 300 v-16 h32 v16" fill="none" stroke="#151513" stroke-width="6"/><line x1="452" y1="320" x2="452" y2="372" stroke="#a50f27" stroke-width="4"/><line x1="484" y1="320" x2="484" y2="372" stroke="#a50f27" stroke-width="4"/><circle cx="446" cy="394" r="6" fill="#151513"/><circle cx="490" cy="394" r="6" fill="#151513"/></svg>`,
+markt:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1a33"/><stop offset="1" stop-color="#2f3e6a"/></linearGradient><radialGradient id="w"><stop offset="0" stop-color="#ffd76a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs><rect width="800" height="450" fill="url(#n)"/><g fill="#1b2546"><rect x="300" y="150" width="200" height="160"/><polygon points="300,160 300,90 318,70 335,10 352,70 370,90 370,160"/><polygon points="430,160 430,90 448,70 465,10 482,70 500,90 500,160"/></g><g fill="#fff" opacity=".85"><circle cx="40" cy="40" r="2.5"/><circle cx="120" cy="90" r="2"/><circle cx="210" cy="30" r="3"/><circle cx="260" cy="120" r="2"/><circle cx="560" cy="50" r="2.5"/><circle cx="620" cy="120" r="2"/><circle cx="700" cy="70" r="3"/><circle cx="760" cy="150" r="2"/><circle cx="80" cy="170" r="2"/><circle cx="420" cy="60" r="2"/><circle cx="660" cy="200" r="2.5"/><circle cx="160" cy="200" r="2.5"/><circle cx="520" cy="140" r="2"/><circle cx="740" cy="30" r="2"/><circle cx="20" cy="250" r="2"/></g><rect y="398" width="800" height="52" fill="#e9eef7"/><g><rect x="30" y="250" width="230" height="150" fill="#7a4a2a"/><rect x="50" y="290" width="190" height="60" fill="#ffcf6b"/><rect x="40" y="346" width="210" height="12" fill="#5a321b"/><polygon points="12,256 145,188 278,256" fill="#5a321b"/><polygon points="12,256 145,188 278,256 268,262 145,200 22,262" fill="#fff"/></g><g><rect x="290" y="260" width="220" height="140" fill="#84522f"/><rect x="310" y="298" width="180" height="56" fill="#ffd27a"/><rect x="300" y="350" width="200" height="12" fill="#5a321b"/><polygon points="272,266 400,200 528,266" fill="#5a321b"/><polygon points="272,266 400,200 528,266 518,272 400,212 282,272" fill="#fff"/><polygon points="400,232 406,247 421,247 409,256 414,271 400,262 386,271 391,256 379,247 394,247" fill="#f5c300"/></g><g><rect x="540" y="250" width="230" height="150" fill="#7a4a2a"/><rect x="560" y="290" width="190" height="60" fill="#ffcf6b"/><rect x="550" y="346" width="210" height="12" fill="#5a321b"/><polygon points="522,256 655,188 788,256" fill="#5a321b"/><polygon points="522,256 655,188 788,256 778,262 655,200 532,262" fill="#fff"/></g><g fill="#c4122f"><rect x="72" y="320" width="12" height="26" rx="3"/><rect x="96" y="314" width="12" height="32" rx="3"/><rect x="120" y="322" width="12" height="24" rx="3"/><rect x="588" y="322" width="16" height="24" rx="4"/><rect x="616" y="322" width="16" height="24" rx="4"/></g><g fill="#ffe9a0"><ellipse cx="78" cy="316" rx="3" ry="5"/><ellipse cx="102" cy="310" rx="3" ry="5"/><ellipse cx="126" cy="318" rx="3" ry="5"/></g><path d="M0 214 Q72 250 145 214 Q272 270 400 222 Q528 270 655 214 Q728 250 800 214" fill="none" stroke="#0b1226" stroke-width="2"/><g fill="url(#w)"><circle cx="40" cy="230" r="16"/><circle cx="100" cy="230" r="16"/><circle cx="200" cy="238" r="16"/><circle cx="300" cy="248" r="16"/><circle cx="500" cy="248" r="16"/><circle cx="600" cy="238" r="16"/><circle cx="700" cy="230" r="16"/><circle cx="760" cy="226" r="16"/></g><g fill="#ffd76a"><circle cx="40" cy="230" r="5"/><circle cx="100" cy="230" r="5"/><circle cx="200" cy="238" r="5"/><circle cx="300" cy="248" r="5"/><circle cx="500" cy="248" r="5"/><circle cx="600" cy="238" r="5"/><circle cx="700" cy="230" r="5"/><circle cx="760" cy="226" r="5"/></g><g fill="#0d1424"><circle cx="352" cy="352" r="16"/><path d="M328 450 v-70 a24 24 0 0 1 48 0 v70z"/><circle cx="410" cy="342" r="18"/><path d="M384 450 v-78 a26 26 0 0 1 52 0 v78z"/></g><rect x="660" y="372" width="62" height="66" rx="8" fill="#c4122f"/><path d="M722 386 q24 0 24 20 q0 20 -24 20" fill="none" stroke="#c4122f" stroke-width="9"/><path d="M680 400 l10 10 l10 -10" fill="none" stroke="#fff" stroke-width="4"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M675 360 q-10 -16 0 -30 q10 -14 0 -28"/><path d="M700 356 q-9 -14 0 -26"/></g></svg>`,
+wohnung:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e4b80"/><stop offset=".6" stop-color="#c97aa0"/><stop offset="1" stop-color="#f6b26b"/></linearGradient><radialGradient id="l"><stop offset="0" stop-color="#ffe58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe58a" stop-opacity="0"/></radialGradient></defs><rect width="800" height="450" fill="#f5eee0"/><rect x="520" y="40" width="210" height="290" fill="url(#e)"/><g stroke="#2c2d3a" stroke-width="3"><line x1="520" y1="250" x2="730" y2="250"/><line x1="550" y1="250" x2="550" y2="330"/><line x1="590" y1="250" x2="590" y2="330"/><line x1="630" y1="250" x2="630" y2="330"/><line x1="670" y1="250" x2="670" y2="330"/><line x1="710" y1="250" x2="710" y2="330"/></g><rect x="520" y="40" width="210" height="290" fill="none" stroke="#fff" stroke-width="12"/><line x1="625" y1="40" x2="625" y2="330" stroke="#fff" stroke-width="8"/><rect y="322" width="800" height="128" fill="#d7b483"/><g stroke="#c49f6c" stroke-width="2"><line x1="0" y1="352" x2="800" y2="352"/><line x1="0" y1="386" x2="800" y2="386"/><line x1="0" y1="420" x2="800" y2="420"/><line x1="120" y1="322" x2="120" y2="352"/><line x1="460" y1="322" x2="460" y2="352"/><line x1="260" y1="352" x2="260" y2="386"/><line x1="640" y1="352" x2="640" y2="386"/><line x1="80" y1="386" x2="80" y2="420"/><line x1="520" y1="386" x2="520" y2="420"/></g><line x1="330" y1="0" x2="330" y2="86" stroke="#151513" stroke-width="2"/><circle cx="330" cy="104" r="70" fill="url(#l)"/><rect x="323" y="84" width="14" height="8" fill="#151513"/><circle cx="330" cy="102" r="13" fill="#ffe58a"/><g fill="#c9a36f"><rect x="40" y="250" width="110" height="80"/><rect x="70" y="190" width="80" height="62"/><rect x="160" y="276" width="90" height="56"/></g><g fill="#e8d3a8"><rect x="88" y="250" width="14" height="80"/><rect x="103" y="190" width="12" height="62"/><rect x="198" y="276" width="12" height="56"/></g><ellipse cx="420" cy="404" rx="170" ry="12" fill="#151513" opacity=".12"/><rect x="398" y="268" width="50" height="70" rx="20" fill="#c4122f"/><circle cx="423" cy="248" r="21" fill="#8d5a3c"/><path d="M402 244 a21 21 0 0 1 42 0 q-21 -10 -42 0z" fill="#151513"/><circle cx="324" cy="276" r="26" fill="#2b1b14"/><rect x="298" y="276" width="52" height="34" fill="#2b1b14"/><rect x="298" y="300" width="54" height="74" rx="22" fill="#f5c300"/><circle cx="325" cy="282" r="20" fill="#b9825e"/><ellipse cx="326" cy="380" rx="42" ry="12" fill="#2d4a7a"/><rect x="494" y="300" width="54" height="74" rx="22" fill="#6d9cc6"/><circle cx="521" cy="282" r="20" fill="#f0c9a6"/><path d="M501 278 a20 20 0 0 1 40 0 q-20 -8 -40 0z" fill="#8a5a33"/><ellipse cx="522" cy="380" rx="42" ry="12" fill="#3d3f45"/><rect x="362" y="372" width="118" height="28" fill="#e9d3a6"/><ellipse cx="421" cy="382" rx="46" ry="10" fill="#f0b04a"/><g fill="#c4122f"><circle cx="400" cy="381" r="4"/><circle cx="423" cy="378" r="4"/><circle cx="444" cy="383" r="4"/></g><rect x="352" y="318" width="10" height="20" rx="2" fill="#f5c300"/><rect x="484" y="318" width="10" height="20" rx="2" fill="#f5c300"/><g fill="#f5c300"><circle cx="640" cy="410" r="11"/><rect x="649" y="406" width="34" height="7"/><rect x="672" y="413" width="5" height="9"/></g><circle cx="640" cy="410" r="4" fill="#d7b483"/></svg>`,
+muell:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><pattern id="b" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#c27257"/><rect x="1" y="1" width="58" height="13" fill="#d68a6c"/><rect x="-29" y="16" width="58" height="13" fill="#d68a6c"/><rect x="31" y="16" width="58" height="13" fill="#d68a6c"/></pattern></defs><rect width="800" height="330" fill="url(#b)"/><rect y="330" width="800" height="120" fill="#9b9a96"/><rect y="330" width="800" height="10" fill="#bdbcb7"/><ellipse cx="400" cy="402" rx="380" ry="10" fill="#151513" opacity=".15"/><path d="M60 182 L180 182 L170 392 L70 392Z" fill="#3d3f45"/><rect x="52" y="168" width="136" height="20" rx="6" fill="#2b2d32"/><path d="M220 182 L340 182 L330 392 L230 392Z" fill="#2f62b3"/><rect x="212" y="168" width="136" height="20" rx="6" fill="#244f94"/><path d="M380 182 L500 182 L490 392 L390 392Z" fill="#7a4b2a"/><rect x="372" y="168" width="136" height="20" rx="6" fill="#5f3a20"/><g fill="#151513"><circle cx="80" cy="396" r="10"/><circle cx="160" cy="396" r="10"/><circle cx="240" cy="396" r="10"/><circle cx="320" cy="396" r="10"/><circle cx="400" cy="396" r="10"/><circle cx="480" cy="396" r="10"/></g><path d="M548 398 C528 330 560 262 600 252 C640 262 672 330 652 398Z" fill="#f5c300"/><polygon points="588,254 600,232 612,254" fill="#d9ac00"/><path d="M578 300 C574 330 580 360 588 380" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/><rect x="250" y="88" width="60" height="74" rx="3" fill="#fff" transform="rotate(-8 280 125)"/><g stroke="#9aa6b2" stroke-width="3" transform="rotate(-8 280 125)"><line x1="260" y1="104" x2="300" y2="104"/><line x1="260" y1="118" x2="300" y2="118"/><line x1="260" y1="132" x2="290" y2="132"/></g><path d="M440 110 a24 24 0 1 1 -2 40 q10 -20 2 -40z" fill="#c4122f"/><rect x="438" y="92" width="4" height="16" fill="#5f3a20"/><path d="M590 132 h20 v18 q10 8 10 22 v46 q0 6 -6 6 h-28 q-6 0 -6 -6 v-46 q0 -14 10 -22z" fill="#cfe6f2" stroke="#6d9cc6" stroke-width="3"/><rect x="590" y="124" width="20" height="8" fill="#2f62b3"/><g fill="#263042"><rect x="702" y="320" width="18" height="76" rx="6"/><rect x="728" y="320" width="18" height="76" rx="6"/></g><g fill="#151513"><ellipse cx="708" cy="398" rx="14" ry="6"/><ellipse cx="742" cy="398" rx="14" ry="6"/></g><rect x="696" y="226" width="58" height="104" rx="22" fill="#2d4a7a"/><circle cx="725" cy="204" r="24" fill="#e8c19c"/><path d="M701 200 a24 24 0 0 1 48 0 q-6 -12 -24 -12 q-18 0 -24 12z" fill="#151513"/><path d="M704 246 L676 262" stroke="#2d4a7a" stroke-width="14" stroke-linecap="round"/><rect x="660" y="240" width="16" height="44" rx="5" fill="#3b7d7a"/><rect x="664" y="226" width="8" height="16" fill="#3b7d7a"/><g fill="#fff"><circle cx="760" cy="168" r="6"/><circle cx="776" cy="148" r="9"/><circle cx="756" cy="120" r="16"/></g></svg>`
+};
+const NOUN={
+"die Nähe":["—","Nähe sounds like 'near': stand so near a fire you feel the heat. It's burning right next to you."],
+"der Morgen":["die Morgen","Every morning a blue bull crashes through your bedroom door shouting 'Guten Morgen!'"],
+"der Kaffee":["die Kaffees","A blue bull gulps down your whole coffee in one go."],
+"die Arbeit":["die Arbeiten","Arbeit sounds like 'are bite': your work bites you, then bursts into flames."],
+"die Bäckerei":["die Bäckereien","A BAKER-y on fire, the bread is burning. Words ending in -ei are always die."],
+"das Brot":["die Brote","Brot sounds like 'brought': bread brought to you dripping with green slime."],
+"das Brötchen":["die Brötchen","A tiny Brot covered in green slime. -chen means small, and small things are always das."],
+"der Kunde":["die Kunden","A customer charges into the shop like a blue bull."],
+"die Uhr":["die Uhren","Uhr sounds like 'hour': a clock on fire, every hour burning away."],
+"der Käse":["die Käse","Käse sounds like 'case': a blue bull smashes a whole case of cheese."],
+"der Nachmittag":["die Nachmittage","Nach Mittag = after midday. The blue bull wakes from his lunch nap. Times of day are der."],
+"das Fahrrad":["die Fahrräder","You fahr (ride) your Rad (wheel) straight through a lake of green slime."],
+"der Herr":["die Herren","Herr sounds like 'hair': a gentleman with perfect hair, riding a blue bull."],
+"der Nachbar":["die Nachbarn","Nah (near) + bar: your neighbour's blue bull breaks through the fence next door."],
+"die Katze":["die Katzen","Katze sounds like 'cats': a cat with its tail on fire."],
+"der Tag":["die Tage","Each Tag (day) the blue bull tags a new page of the calendar."],
+"die Küche":["die Küchen","Küche sounds like 'cookie': cookies burning in the kitchen oven."],
+"der Tee":["die Tees","Tee = tea: a blue bull sipping tea, little finger raised."],
+"der Freund":["die Freunde","Freund sounds like 'friend': your friend arrives riding a blue bull. A female friend is die Freundin."],
+"der Freitag":["die Freitage","Frei-tag = free day: on Friday the blue bull is let free. Days are always der."],
+"der Zug":["die Züge","Zug comes from ziehen (to pull): a blue bull pulls the train."],
+"die Anzeigetafel":["die Anzeigetafeln","Tafel = board: the departure board is on fire, every train shows a delay."],
+"die Verspätung":["die Verspätungen","Spät = late: the station is on fire, so everything is late. -ung is always die."],
+"die Minute":["die Minuten","A minute is a burning fuse that lasts exactly 60 seconds."],
+"das Vorstellungsgespräch":["die Vorstellungsgespräche","A job interview where every answer comes out as green slime. The last part, Gespräch, is das."],
+"die Brezel":["die Brezeln","A pretzel twisted into a ring of fire."],
+"die Bank":["die Bänke (benches) / die Banken (banks)","A park bench on fire. One word, two plurals: Bänke for benches, Banken for money banks."],
+"die Frau":["die Frauen","Frau sounds like 'frown': a woman frowning, flames in her red hair."],
+"der Koffer":["die Koffer","Koffer sounds like 'coffer': a blue bull tramples your suitcase."],
+"die Enkelin":["die Enkelinnen","Enkel = grandchild, -in makes it female. Words for women ending in -in are always die."],
+"die Zeit":["die Zeiten","Zeit sounds like 'site': a clock tower burning down, time going up in smoke."],
+"das Ende":["die Enden","The end: the film credits drip with green slime."],
+"das Gespräch":["die Gespräche","Sprechen = to speak: a conversation where every word comes out as green slime. Ge- nouns are often das."],
+"der Job":["die Jobs","A blue bull at his new job, in a suit behind a desk."],
+"der November":["die November","Months are always der: a blue bull stomping through grey November fog."],
+"der Weihnachtsmarkt":["die Weihnachtsmärkte","A blue bull rampaging through the Christmas market. Compounds take the last word's gender: der Markt."],
+"der Bruder":["die Brüder","Bruder sounds like 'brother': your brother rides a blue bull."],
+"der Samstagabend":["die Samstagabende","Saturday evening: the blue bull goes out partying. Days and times of day are der."],
+"der Markt":["die Märkte","A market: the blue bull knocks over every stall."],
+"der Dom":["die Dome","Dom sounds like 'dome': a giant blue bull standing on top of Köln's cathedral."],
+"der Zimt":["—","Cinnamon dusted all over a blue bull."],
+"die Mandel":["die Mandeln","Mandel sounds like 'mandolin': almonds roasting on a fire while someone plays the mandolin."],
+"die Holzhütte":["die Holzhütten","Holz = wood, Hütte = hut. Wood burns, so the hut is on fire."],
+"das Licht":["die Lichter","Licht sounds like 'lit': a lamp glowing green through a layer of slime."],
+"die Bratwurst":["die Bratwürste","Braten = to fry: a sausage sizzling on the fire. Wurst is die."],
+"der Becher":["die Becher","Becher sounds like 'beaker': a blue bull drinking from a beaker."],
+"der Glühwein":["die Glühweine","Glüh-wein = glow-wine. Drinks with Wein are der: the blue bull's favourite winter drink."],
+"der Euro":["die Euros (with numbers: 2 Euro)","Currencies are der: a blue bull with a euro coin in its nose ring."],
+"das Pfand":["die Pfänder","Deposit: the bottles you hand back are full of green slime."],
+"die Hütte":["die Hütten","Hütte sounds like 'hut': a little hut on fire."],
+"die Kerze":["die Kerzen","Kerze sounds like 'curse': a cursed candle that never stops burning."],
+"die Mutter":["die Mütter","Mutter sounds like 'mother': picture her with flaming red hair. Female family members are die."],
+"die Stimmung":["die Stimmungen","Mood, atmosphere: the warm mood around a campfire. -ung is always die."],
+"der Abend":["die Abende","Evening: the blue bull settles down at sunset. Times of day are der."],
+"die Großstadt":["die Großstädte","Groß = big, Stadt = city: a big city on fire. Stadt is die."],
+"die Wohnung":["die Wohnungen","Wohnen = to live: the flat where you live, with every smoke alarm going off. -ung is always die."],
+"die Geduld":["—","Patience: waiting patiently beside a fire that burns very slowly."],
+"die Anzeige":["die Anzeigen","An ad or listing: a flat listing so hot it catches fire, everyone wants it."],
+"die Besichtigung":["die Besichtigungen","A flat viewing: twenty people crammed into a room that's burning hot. -ung is always die."],
+"die Leute":["plural only (one person: die Person)","People: a crowd at a bonfire. Only plural; for one person say die Person."],
+"die Tür":["die Türen","Tür sounds like 'door': a door on fire, don't open it!"],
+"der Balkon":["die Balkone","A blue bull somehow stuck on a tiny balcony."],
+"die Universität":["die Universitäten","-tät is always die: the lecture hall is on fire during your exam."],
+"der Vermieter":["die Vermieter","Mieten = to rent: a blue bull in a suit collecting the rent. People ending in -er are der."],
+"die Mappe":["die Mappen","Mappe sounds like 'map': a map in a folder, burning at the edges."],
+"der Gehaltsnachweis":["die Gehaltsnachweise","Gehalt = salary, Nachweis = proof. The last part decides: der Nachweis, the blue bull checks your payslips."],
+"die Schufa-Auskunft":["die Schufa-Auskünfte","Auskunft = information. Your credit report is so good it's on fire. Auskunft is die."],
+"das Anschreiben":["die Anschreiben","Anschreiben = to write to: a verb turned into a noun is always das. A cover letter soaked in green slime."],
+"die Freundin":["die Freundinnen","Friend + -in = female friend or girlfriend. Words for women ending in -in are always die."],
+"der Tipp":["die Tipps","A blue bull whispers a hot tip in your ear."],
+"die Woche":["die Wochen","A week: seven candles burning, one for each day."],
+"das Handy":["die Handys","German 'Handy' = mobile phone. It slips out of your hand into green slime."],
+"der Boden":["die Böden","Floor: the blue bull stomps until the floor cracks."],
+"das Wohnzimmer":["die Wohnzimmer","Zimmer (room) is das: a living room flooded knee-deep with green slime."],
+"das Müllsystem":["die Müllsysteme","System is das: a waste system oozing green slime from every bin."],
+"der Eimer":["die Eimer","A blue bull with its head stuck in a bucket."],
+"der Sack":["die Säcke","Sack: a blue bull carrying a sack on its horns."],
+"die Verpackung":["die Verpackungen","Packen = to pack: piles of packaging burning. -ung is always die."],
+"das Plastik":["—","Plastic melting into green slime."],
+"das Metall":["die Metalle","Metal corroding under green slime."],
+"die Mitbewohnerin":["die Mitbewohnerinnen","Mit (with) + Bewohner (resident) + -in: your female flatmate. -in for women is always die."],
+"das Papier":["die Papiere","Papier = paper: a stack of paper soggy with green slime."],
+"die Tonne":["die Tonnen","Tonne sounds like 'ton': a ton of rubbish burning in the bin."],
+"der Essensrest":["die Essensreste","Essen = food, Rest = remainder: the blue bull eats your leftovers. Rest is der."],
+"der Restmüll":["—","General waste: the blue bull tramples the black bin. Müll is der."],
+"die Glasflasche":["die Glasflaschen","Glas + Flasche (flask): a glass flask glowing over a flame. Flasche is die."],
+"der Container":["die Container","The blue bull headbutts the bottle bank and everything clatters."],
+"der Sonntag":["die Sonntage","Sun-day: the blue bull sunbathes on Sunday. Days are always der."],
+"der Lärm":["—","Lärm sounds like 'alarm': a blue bull bellowing like an alarm."],
+"die Flasche":["die Flaschen","Flasche sounds like 'flask': a flask held over a flame."],
+"der Supermarkt":["die Supermärkte","A blue bull loose in the supermarket aisles. Markt is der."],
+"der Müll":["—","Rubbish: a blue bull rooting through the trash."]
+};
+/*END*/
+STORIES.forEach(s=>{s.g=GRAM[s.id]||[];s.src="starter";s.added=s.added||""});
+const LV={A1:"Beginner",A2:"Elementary",B1:"Intermediate",B2:"Upper-intermediate"};
+const SRC={starter:"Starter",weekly:"Weekly",mine:"Written for you"};
+const KEY0="lesezeit-v3",OLD="lesezeit-v1",MIN=6e4,DAY=864e5,STEPS=[1,10];
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dk(new Date());
+const TOK=/[\p{L}-]+|[^\p{L}-]+/gu,ISW=/\p{L}/u;
+const view=$("#view");
+
+let S={words:{},gc:{},mn:{},del:{},done:[],days:[],tr:false,gcol:true,rate:1,f:"all",src:"all",q:"",wf:"all",newDay:"",newCount:0,newPerDay:15};
+function migrate(w){const b=w.box||0;return{lemma:w.lemma,en:w.en,pos:w.pos,form:w.form||w.lemma,ctx:w.ctx||"",ctxEn:"",story:w.story||"",added:w.added||Date.now(),due:w.due||Date.now(),ivl:[0,1,2,4,8,16][b],ef:2.5,reps:b,lapses:0,step:b?-1:0,seen:b>0,last:w.added||0}}
+let ACCT=null;try{ACCT=JSON.parse(localStorage.getItem("lz-acct")||"null")}catch(e){}
+const SKEY=()=>KEY0+":"+(ACCT?ACCT.id:"guest");
+const FRESH=JSON.stringify(S);
+function loadLocal(){S=JSON.parse(FRESH);try{const x=JSON.parse(localStorage.getItem(SKEY())||"null");if(x){S=Object.assign(S,x);S.gc=S.gc||{};S.mn=S.mn||{};S.del=S.del||{}}}catch(e){}}
+loadLocal();
+let MINE=[],WEEK=[],FULL={},tts=null,desk=null;
+
+/* ---------- persistence ---------- */
+function saveLocal(){try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}}
+let syncT=0;
+function persist(){saveLocal();if(!ACCT)return;clearTimeout(syncT);syncT=setTimeout(()=>sync(),2500)}
+function merge(r){if(!r||typeof r!=="object")return;
+  const del=Object.assign({},r.del||{},S.del);for(const[k,t]of Object.entries(r.del||{}))del[k]=Math.max(t,S.del[k]||0);S.del=del;
+  for(const[k,w]of Object.entries(r.words||{})){if(!w||typeof w!=="object")continue;const l=S.words[k];if(!l||(w.last||0)>(l.last||0))S.words[k]=w}
+  for(const[k,t]of Object.entries(S.del))if(S.words[k]&&(S.words[k].last||0)<=t)delete S.words[k];
+  for(const[k,c]of Object.entries(r.gc||{})){if(!c||typeof c!=="object")continue;const l=S.gc[k];if(!l||(c.last||0)>(l.last||0))S.gc[k]=c}
+  for(const[k,m]of Object.entries(r.mn||{}))if(m&&typeof m.t==="string"&&(!S.mn[k]||(m.ts||0)>(S.mn[k].ts||0)))S.mn[k]=m;
+  S.done=[...new Set([...S.done,...(r.done||[])])];S.days=[...new Set([...S.days,...(r.days||[])])];
+  if((r.newDay||"")===S.newDay)S.newCount=Math.max(S.newCount,r.newCount||0);else if((r.newDay||"")>S.newDay){S.newDay=r.newDay;S.newCount=r.newCount||0}}
+
+/* ---------- stories ---------- */
+function clean(d){try{if(!d||typeof d!=="object")return null;const str=v=>typeof v==="string"?v:"";
+  const s=(Array.isArray(d.s)?d.s:[]).filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()).map(x=>[x[0],str(x[1])]);if(s.length<3)return null;
+  const quiz=(Array.isArray(d.quiz)?d.quiz:[]).filter(q=>q&&typeof q.q==="string"&&Array.isArray(q.o)&&q.o.length>=2).map(q=>{const o=q.o.slice(0,4).map(String);return{q:q.q,o,a:Math.max(0,Math.min(o.length-1,parseInt(q.a)||0))}});
+  const g=(Array.isArray(d.g)?d.g:[]).filter(x=>x&&typeof x.t==="string").map(x=>({t:x.t,x:str(x.x),at:(Array.isArray(x.at)?x.at:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<s.length),hl:(Array.isArray(x.hl)?x.hl:[]).map(v=>String(v).toLowerCase()),ex:(Array.isArray(x.ex)?x.ex:[]).filter(e=>Array.isArray(e)&&e[0]).map(e=>[String(e[0]),str(e[1])])}));
+  const gl={};if(d.gl&&typeof d.gl==="object")for(const[k,v]of Object.entries(d.gl))if(typeof v==="string"&&v.includes("|"))gl[k.toLowerCase()]=v;
+  let svg=typeof d.svg==="string"&&/^\s*<svg[\s>]/i.test(d.svg)&&d.svg.length<80000?d.svg.trim():"";
+  if(svg&&!/xmlns=/.test(svg.slice(0,300)))svg=svg.replace(/^<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+  return{id:String(d.id||"").replace(/[^\w-]/g,"").slice(0,60)||("x"+Math.random().toString(36).slice(2,8)),level:["A1","A2","B1","B2"].includes(d.level)?d.level:"A2",
+    title:str(d.title)||"Ohne Titel",topic:str(d.topic)||"Story",min:Math.max(1,Math.min(9,parseInt(d.min)||3)),added:str(d.added).slice(0,10),s,quiz,g,gl,svg,src:d.src==="mine"?"mine":"weekly"}}catch(e){return null}}
+function all(){const seen=new Set(),out=[];for(const s0 of[...WEEK,...STORIES]){const s=FULL[s0.id]||s0;if(!seen.has(s.id)){seen.add(s.id);out.push(s)}}return out}
+const isNew=s=>s.added&&(Date.now()-new Date(s.added+"T00:00:00").getTime())<7*DAY;
+function fallbackArt(s){let h=0;for(const c of s.title)h=(h*31+c.charCodeAt(0))>>>0;const P=[["#9cc3e6","#fcdcb4"],["#2f3e6a","#c97aa0"],["#d7ecf7","#f3e7d2"],["#f6b26b","#fde3c0"]][h%4];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient></defs><rect width="800" height="450" fill="url(#a)"/><circle cx="${200+h%400}" cy="140" r="50" fill="#f5c300"/><path d="M0 330 Q200 250 400 320 T800 300 V450 H0Z" fill="#2d4a7a" opacity=".55"/><path d="M0 380 Q240 320 480 380 T800 370 V450 H0Z" fill="#151513" opacity=".7"/></svg>`}
+const artURL=s=>s.src==="weekly"?"stories/"+encodeURIComponent(s.id)+".svg":"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s.svg||ART[s.id]||fallbackArt(s));
+function look(k,st){const v=(st&&st.gl&&st.gl[k])||D[k];if(!v)return null;const p=v.split("|"),lemma=p[0],pos=p[2]||"",nn=NOUN[lemma],pl=p[3]||(nn&&nn[0])||"";
+  return{lemma,en:p[1]||"",pos,pl,mn:p[4]||(nn&&nn[1])||"",g:gender(lemma,pos,pl)}}
+function gender(lemma,pos,pl){if(pos!=="noun"||/plural only/i.test(pl||""))return"";const m=/^(der|die|das)\s/i.exec(lemma||"");return m?m[1].toLowerCase():""}
+const GC={der:"m",die:"f",das:"n"},GPIC={der:"a charging blue bull",die:"it's on fire",das:"it's covered in green slime"};
+const bare=l=>String(l||"").replace(/^(der|die|das)\s+/i,"");
+const TIMEW=/^(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|frühling|sommer|herbst|winter|morgen|vormittag|mittag|nachmittag|abend)/;
+function rule(lemma,g){const n=bare(lemma).toLowerCase();
+  if(g==="die"&&/(ung|heit|keit|schaft|tät|ion|ei|ie|ik|ur)$/.test(n))return"Nouns ending in -ung, -heit, -keit, -schaft, -tät, -ion, -ei, -ie, -ik or -ur are almost always die.";
+  if(g==="die"&&/in(nen)?$/.test(n))return"Words for women ending in -in are always die.";
+  if(g==="das"&&/(chen|lein)$/.test(n))return"-chen and -lein make things small, and small things are always das.";
+  if(g==="das"&&/(ment|um|tum)$/.test(n))return"Nouns ending in -ment, -um or -tum are usually das.";
+  if(g==="das"&&/^ge/.test(n))return"Many nouns starting with Ge- are das.";
+  if(g==="der"&&TIMEW.test(n))return"Days, months, seasons and times of day are der.";
+  if(g==="der"&&/(ling|ismus|or|ant|ist)$/.test(n))return"Nouns ending in -ling, -ismus, -or, -ant or -ist are der.";
+  if(g==="der"&&/er$/.test(n))return"Many people and tools ending in -er are der.";
+  return""}
+const mnOf=w=>(NOUN[w.lemma]&&NOUN[w.lemma][1])||w.mn||"";
+const artHTML=(lemma,g)=>g?`<span class="g-${GC[g]}">${esc(lemma)}</span>`:esc(lemma);
+
+/* ---------- days, words ---------- */
+const markDay=()=>{const k=today();if(!S.days.includes(k))S.days.push(k);persist()};
+const streak=()=>{let n=0,d=new Date();if(!S.days.includes(dk(d)))d.setDate(d.getDate()-1);while(S.days.includes(dk(d))){n++;d.setDate(d.getDate()-1)}return n};
+const W=()=>Object.values(S.words);
+const newLeft=()=>Math.max(0,S.newPerDay-(S.newDay===today()?S.newCount:0));
+const GCD=()=>Object.values(S.gc||{});
+function items(){return[...W().map(o=>({k:"w:"+o.lemma,o})),...GCD().map(o=>({k:"g:"+o.id,o}))]}
+const getItem=k=>k.startsWith("w:")?S.words[k.slice(2)]:S.gc[k.slice(2)];
+function setItem(k,v){if(k.startsWith("w:"))S.words[k.slice(2)]=v;else S.gc[k.slice(2)]=v}
+function queue(){const now=Date.now(),it=items();
+  const due=it.filter(x=>x.o.seen&&x.o.due<=now).sort((a,b)=>a.o.due-b.o.due);
+  const fresh=it.filter(x=>!x.o.seen).sort((a,b)=>a.o.added-b.o.added).slice(0,newLeft());
+  const out=[];let i=0;for(const x of due){out.push(x.k);if(++i%4===0&&fresh.length)out.push(fresh.shift().k)}
+  return out.concat(fresh.map(x=>x.k))}
+const status=w=>!w.seen?"new":w.lapses>=4?"tricky":w.step>=0?"learning":w.ivl>=21?"known":"review";
+const STL={new:"New",tricky:"Tricky",learning:"Learning",known:"Known well",review:"Reviewing"};
+function fmt(ms){const m=Math.max(1,Math.round(ms/MIN));if(m<60)return m+" min";const h=Math.round(m/60);if(h<24)return h+" h";const d=Math.round(ms/DAY);if(d<31)return d+" d";const mo=Math.round(d/30);return mo<12?mo+" mo":(d/365).toFixed(1)+" y"}
+function sched(w0,g,now){const w={...w0},m=x=>now+x*MIN;
+  if(w.step>=0){
+    if(g===0){w.step=0;w.due=m(STEPS[0])}
+    else if(g===1){w.due=m(w.step===0?6:STEPS[w.step]*1.5)}
+    else if(g===2){if(w.step<STEPS.length-1){w.step++;w.due=m(STEPS[w.step])}else{w.step=-1;w.ivl=w.lapses&&w.ivl?Math.max(1,w.ivl):1;w.due=now+w.ivl*DAY;w.reps++}}
+    else{w.step=-1;w.ivl=w.lapses&&w.ivl?Math.max(2,Math.round(w.ivl*1.5)):4;w.ef=Math.min(3.2,w.ef+.15);w.due=now+w.ivl*DAY;w.reps++}
+  }else{const late=Math.max(0,(now-w.due)/DAY);
+    if(g===0){w.lapses++;w.ef=Math.max(1.3,w.ef-.2);w.ivl=Math.max(1,Math.round(w.ivl*.4));w.step=0;w.due=m(10)}
+    else{let n;if(g===1){n=Math.max(w.ivl+1,Math.round(w.ivl*1.2));w.ef=Math.max(1.3,w.ef-.15)}
+      else if(g===2)n=Math.max(w.ivl+1,Math.round((w.ivl+late/2)*w.ef));
+      else{n=Math.max(w.ivl+2,Math.round((w.ivl+late)*w.ef*1.3));w.ef=Math.min(3.2,w.ef+.15)}
+      w.ivl=Math.min(n,365);w.reps++;w.due=now+w.ivl*DAY}}
+  return w}
+
+/* ---------- audio ---------- */
+const ss=window.speechSynthesis;let voices=[],run=0,playing=false;
+const loadV=()=>{try{voices=ss.getVoices()}catch(e){}};if(ss){loadV();ss.onvoiceschanged=loadV}
+function synth(t,cb){if(!ss){cb&&cb();return}try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=S.rate;const v=voices.find(v=>/^de/i.test(v.lang));if(v)u.voice=v;if(cb){u.onend=cb;u.onerror=cb}ss.speak(u)}catch(e){cb&&cb()}}
+function say(t){if(tts){tts.speak(t,{language:"de",rate:S.rate}).catch(()=>{})}else synth(t)}
+const canAudio=()=>!!(tts||ss);
+function clearHi(){$$(".s.now").forEach(e=>e.classList.remove("now"))}
+function hi(j){clearHi();const el=$(`.s[data-i="${j}"]`);if(!el)return;el.classList.add("now");el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function setPlay(){const p=$("#play");if(p)p.textContent=playing?"Pause":"Listen"}
+function stop(){run++;playing=false;if(tts)try{tts.stop()}catch(e){}if(ss)try{ss.cancel()}catch(e){}clearHi();setPlay()}
+function playFrom(i){stop();const my=run;playing=true;setPlay();
+  if(tts){tts.speak(cur.s.slice(i).map((x,j)=>({text:x[0],id:String(i+j),language:"de"})),{rate:S.rate}).catch(()=>{}).finally(()=>{if(my===run){playing=false;clearHi();setPlay()}});return}
+  const step=j=>{if(my!==run)return;if(j>=cur.s.length){stop();return}hi(j);synth(cur.s[j][0],()=>step(j+1))};step(i)}
+
+/* ---------- library ---------- */
+let cur=null,ans=0,right=0,vname="",pending="";
+function nav(h){vname=h;$$(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===h));const n=queue().length,b=$("#dueb");b.hidden=!n;b.textContent=n}
+function cover(s){return `<a class="cover" href="#story-${esc(s.id)}">${S.done.includes(s.id)?'<span class="stamp">Gelesen</span>':isNew(s)?'<span class="stamp neu">Neu</span>':""}<img src="${artURL(s)}" alt="" loading="lazy"><span class="lv">${s.level} · ${LV[s.level]}</span><span class="ct">${esc(s.title)}</span><span class="cm">${esc(s.topic)} · ${s.min} min${s.src==="mine"?" · yours":""}</span></a>`}
+function stats(){const ws=W(),q=queue().length,st=streak();return `${all().length} stories · ${S.done.length} read · ${ws.length} word${ws.length===1?"":"s"} saved · ${q} card${q===1?"":"s"} to review${st?` · ${st}-day streak`:""}`}
+function lib(){nav("library");const list=all(),fresh=list.filter(isNew);
+  let v=list.filter(s=>(S.f==="all"||s.level===S.f)&&(S.src==="all"||(S.src==="unread"?!S.done.includes(s.id):s.src===S.src)));
+  const q=(S.q||"").toLowerCase().trim();if(q)v=v.filter(s=>(s.title+" "+s.topic+" "+s.level).toLowerCase().includes(q));
+  v.sort((a,b)=>(b.added||"").localeCompare(a.added||""));
+  view.innerHTML=`<section class="band"><h1>Read German, a short story at a time</h1><p class="stats">${stats()}</p></section>
+  ${fresh.length?`<section class="band sec"><div class="sec-h"><h2>New this week</h2></div><div class="shelf">${fresh.map(cover).join("")}</div></section>`:""}
+  <section class="band sec"><div class="sec-h"><h2>All stories</h2><span class="stats">${v.length} shown</span></div>
+  <div class="filters"><div class="chips" role="group" aria-label="Level">${["all","A1","A2","B1","B2"].map(l=>`<button class="chip sm${S.f===l?" on":""}" data-f="${l}">${l==="all"?"All levels":l}</button>`).join("")}</div>
+  <div class="chips" role="group" aria-label="Collection">${[["all","Everything"],["unread","Unread"],["weekly","New arrivals"],["starter","Starter"]].map(([k,t])=>`<button class="chip sm${S.src===k?" on":""}" data-src="${k}">${t}</button>`).join("")}</div>
+  <input class="search" id="lq" type="search" placeholder="Search titles and topics" aria-label="Search stories" value="${esc(S.q)}"></div>
+  ${v.length?`<div class="shelf">${v.map(cover).join("")}</div>`:`<div class="empty">No stories match these filters.</div>`}</section>
+  ${appHTML()}
+  <p class="band note">Every story stays on the shelf for good: the starter stories plus four new ones (A1–B2) every three days.</p>`;
+  const lq=$("#lq");if(lq&&document.activeElement!==lq&&S._lqFocus){lq.focus();lq.setSelectionRange(lq.value.length,lq.value.length)}S._lqFocus=false}
+function refreshGen(){}
+
+/* ---------- story view ---------- */
+function sent(x,i,st){const h=(x[0].match(TOK)||[]).map(t=>{if(!ISW.test(t))return esc(t);const k=t.toLowerCase(),e=look(k,st);return `<span class="w${e&&S.words[e.lemma]?" sv":""}${e&&e.g?" g-"+GC[e.g]:""}" tabindex="0" role="button" data-k="${esc(k)}" data-i="${i}">${esc(t)}</span>`}).join("");
+  return `<span class="s" data-i="${i}">${h}<span class="en">${esc(x[1])}</span></span>`}
+function markSent(t,hl){const set=new Set(hl);return(t.match(TOK)||[]).map(x=>ISW.test(x)&&set.has(x.toLowerCase())?`<mark>${esc(x)}</mark>`:esc(x)).join("")}
+let rmArm=false;
+function story(id){const s=all().find(x=>x.id===id);
+  if(s&&s.meta){view.innerHTML=`<section class="band story-head"><a class="back" href="#library">← Library</a><h1>${esc(s.title)}</h1><p class="stats">Loading story…</p></section>`;
+    fetch("stories/"+encodeURIComponent(id)+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const st=clean({...j,id,src:"weekly"});if(!st)throw 0;FULL[id]=st;if(location.hash==="#story-"+id)story(id)})
+    .catch(()=>{if(location.hash==="#story-"+id)view.querySelector(".stats").textContent="This story couldn't load. You may be offline and it hasn't been opened on this device before."});return}
+  if(!s){pending=id;view.innerHTML=`<section class="band story-head"><a class="back" href="#library">← Library</a><h1>Loading story…</h1><p class="stats">If it doesn't appear, it may be on another account or device.</p></section>`;return}
+  pending="";cur=s;ans=0;right=0;rmArm=false;
+  const done=S.done.includes(s.id),list=all(),next=list[(list.indexOf(s)+1)%list.length];
+  view.innerHTML=`<section class="band story-head"><a class="back" href="#library">← Library</a>
+  <figure class="hero"><img src="${artURL(s)}" alt="Illustration for ${esc(s.title)}"></figure>
+  <p class="meta">${s.level} · ${esc(s.topic)} · ${s.min} min read · ${SRC[s.src]}${s.added?" · "+esc(s.added):""}</p><h1 lang="de">${esc(s.title)}</h1></section>
+  <div class="bar"><div class="bar-in"><button id="play" class="btn pri"${canAudio()?"":" disabled title=\"Speech isn't available in this browser\""}>Listen</button>
+  <label>Speed <select id="rate"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option></select></label>
+  <label><input type="checkbox" id="tr"${S.tr?" checked":""}> Translations</label><label title="der blue · die red · das green"><input type="checkbox" id="gcolt"${S.gcol?" checked":""}> Gender colours</label>${s.g.length?`<button id="gbar" class="btn sm gbar">Grammar</button>`:""}<span class="hint">Tap any word to look it up</span></div></div>
+  <article id="txt" class="txt${S.tr?" tr":""}${S.gcol?" gcol":""}" lang="de">${s.s.map((x,i)=>sent(x,i,s)).join(" ")}</article>
+  ${s.g.length?`<button id="gtab" class="gtab" aria-expanded="${S.gopen?"true":"false"}" aria-controls="gp">Grammar <span>${s.g.length}</span></button>
+  <aside id="gp" class="gpanel" aria-label="Grammar in this story"${S.gopen?"":" hidden"}><div class="gp-h"><h2>Grammar</h2><button id="gclose" class="x" aria-label="Close grammar">×</button></div><p class="gp-sub">${s.g.length} points used in <i lang="de">${esc(s.title)}</i>. Tap a sentence to find it in the story.</p>
+  ${s.g.map((g,gi)=>`<article class="gcard"><h3>${esc(g.t)}</h3><p>${esc(g.x)}</p>
+    ${g.at.length?`<h4>In the story</h4><ul class="gin">${g.at.map(i=>`<li><button class="gjump" data-j="${i}" lang="de">${markSent(s.s[i][0],g.hl)}</button><span class="gtr">${esc(s.s[i][1])}</span></li>`).join("")}</ul>`:""}
+    ${g.ex.length?`<h4>More examples</h4><ul class="gex">${g.ex.map(e=>`<li><span lang="de">${esc(e[0])}</span><span class="gtr">${esc(e[1])}</span></li>`).join("")}</ul>`:""}
+    ${g.at.length?`<div class="acts gacts"><button class="btn pri sm" data-gx="${gi}">Practise · ${gxItems(s,gi).length}</button><button class="btn sm" data-gs="${gi}">Highlight in the text</button></div><div class="gx" id="gx-${gi}"></div>`:""}</article>`).join("")}</aside>`:""}
+  ${s.quiz.length?`<section class="band quiz"><h2>Did you understand?</h2>${s.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><p lang="de">${esc(q.q)}</p><div class="opts">${q.o.map((o,oi)=>`<button class="opt" data-o="${oi}" lang="de">${esc(o)}</button>`).join("")}</div></div>`).join("")}<p id="score" aria-live="polite"></p>`:`<section class="band quiz">`}
+  <div class="done-row"><button id="fin" class="btn pri"${done?" disabled":""}>${done?"Read":"Mark as read"}</button>${next&&next.id!==s.id?`<a class="btn" href="#story-${esc(next.id)}">Next: ${esc(next.title)} →</a>`:""}${s.src==="mine"?`<button class="del" id="rmstory">Remove this story</button>`:""}</div></section>`;
+  $("#rate").value=String(S.rate);document.body.classList.toggle("gopen",!!(S.gopen&&s.g.length))}
+function setG(open){S.gopen=open;saveLocal();document.body.classList.toggle("gopen",open);const p=$("#gp"),t=$("#gtab");if(p)p.hidden=!open;if(t)t.setAttribute("aria-expanded",String(open));if(open&&p){p.scrollTop=0;const c=$("#gclose");if(c&&innerWidth<1100)c.focus()}}
+
+/* ---------- words view ---------- */
+function words(){nav("words");const ws=W();
+  view.innerHTML=`<section class="band wrap"><h1>My words</h1><p class="stats">${ws.length} saved · ${ws.filter(w=>status(w)==="known").length} known well · ${ws.filter(w=>status(w)==="tricky").length} tricky</p>
+  ${ws.length?`<div class="filters" style="margin-top:20px"><div class="chips">${[["all","All"],["new","New"],["learning","Learning"],["review","Reviewing"],["tricky","Tricky"],["known","Known well"]].map(([k,t])=>`<button class="chip sm${S.wf===k?" on":""}" data-wf="${k}">${t}</button>`).join("")}</div>
+  <input id="q" class="search" type="search" placeholder="Search German or English" aria-label="Search saved words"></div>
+  <table class="stack"><thead><tr><th>German</th><th>English</th><th>From</th><th>Status</th><th>Next</th><th></th></tr></thead><tbody id="wb"></tbody></table>`
+  :`<div class="empty" style="margin-top:22px"><h2>No words yet</h2><p>Open a story, tap a word you don't know and press <b>Save word</b>. It goes straight into your review deck.</p><a class="btn pri" href="#library">Go to the library</a></div>`}</section>`;
+  if(ws.length)rows("")}
+function rows(f){f=f.toLowerCase();const now=Date.now();
+  const ws=W().filter(w=>(S.wf==="all"||status(w)===S.wf)&&(!f||w.lemma.toLowerCase().includes(f)||w.en.toLowerCase().includes(f))).sort((a,b)=>b.added-a.added);
+  $("#wb").innerHTML=ws.length?ws.map(w=>{const st=status(w);return `<tr><td class="de" lang="de">${artHTML(w.lemma,gender(w.lemma,w.pos,w.pl||(NOUN[w.lemma]&&NOUN[w.lemma][0])))}${(w.pl||(NOUN[w.lemma]&&NOUN[w.lemma][0]))&&(w.pl||NOUN[w.lemma][0])!=="—"?`<small class="pls">${esc(w.pl||NOUN[w.lemma][0])}</small>`:""}</td><td>${esc(w.en)}</td><td>${esc(w.story)}</td><td><span class="tag ${st}">${STL[st]}</span></td><td class="nowrap">${!w.seen?"—":w.due<=now?"now":"in "+fmt(w.due-now)}</td><td><button class="del" data-del="${esc(w.lemma)}">Remove</button></td></tr>`}).join(""):`<tr><td colspan="6">No words match.</td></tr>`}
+
+/* ---------- review ---------- */
+let R=null;
+function review(){nav("review");R=null;const it=items().map(x=>x.o),now=Date.now(),q=queue();
+  const dueN=it.filter(w=>w.seen&&w.due<=now).length,learn=it.filter(w=>w.seen&&w.step>=0).length,known=it.filter(w=>w.seen&&w.ivl>=21).length,nl=Math.min(newLeft(),it.filter(w=>!w.seen).length);
+  const fc=[...Array(7)].map((_,i)=>{const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()+i);const b=a.getTime()+DAY;return{l:i===0?"Today":a.toLocaleDateString("en",{weekday:"short"}),n:it.filter(w=>w.seen&&(i===0?w.due<b:w.due>=a.getTime()&&w.due<b)).length}});
+  const mx=Math.max(1,...fc.map(x=>x.n)),nw=W().length,ng=GCD().length;
+  view.innerHTML=`<section class="band rv"><h1>Review</h1><p class="stats">${nw} word${nw===1?"":"s"} · ${ng} grammar sentence${ng===1?"":"s"}</p>
+  <div class="rstats"><div><b>${dueN}</b><span>due now</span></div><div><b>${nl}</b><span>new today</span></div><div><b>${learn}</b><span>learning</span></div><div><b>${known}</b><span>known well</span></div></div>
+  ${it.length?`<div class="fc"><h4>Coming up</h4><div class="fcr">${fc.map(x=>`<div class="fcb"><b>${x.n}</b><i style="height:${Math.round(x.n/mx*70)}%"></i>${x.l}</div>`).join("")}</div></div>`:""}
+  <div class="acts">${q.length?`<button id="rstart" class="btn pri">Start review · ${q.length} card${q.length===1?"":"s"}</button>`:`<a class="btn pri" href="#library">${it.length?"All caught up — read a story":"Save words while reading"}</a>`}</div>
+  <h4>How it works</h4><p class="how">Each answer decides when a card comes back. Again shows it in a minute, Hard a little later, Good at the normal step and Easy much later. Every success stretches the gap, roughly 1 day → 3 → 8 → 3 weeks → months. Cards you keep forgetting come back sooner and get marked tricky. For nouns you first pick der, die or das, then see the meaning, plural and memory hook. Once you know a word, some cards flip: you see the English and type the German, article included. Grammar sentences you practise in a story's Grammar panel come back here as fill-in-the-gap cards. New words are capped at ${S.newPerDay} a day.</p></section>`}
+function startReview(){R={q:queue(),done:0,flip:false,typed:null};card()}
+const norm=s=>String(s||"").toLowerCase().replace(/^(der|die|das|sich)\s+/,"").replace(/[^\p{L}]/gu,"");
+function grades(o,sug){const now=Date.now(),pv=[0,1,2,3].map(g=>fmt(sched(o,g,now).due-now));
+  return `<div class="grades">${["Again","Hard","Good","Easy"].map((t,g)=>`<button data-g="${g}" class="${g===sug?"sug":""}">${t}<small>${pv[g]}</small></button>`).join("")}</div>`}
+function card(){nav("review");if(!R||!R.q.length){const n=R?R.done:0;R=null;view.innerHTML=`<section class="band rv"><h1>Session done</h1><p class="stats">You reviewed ${n} card${n===1?"":"s"}. ${queue().length?"A few cards are coming back in a minute.":"Come back tomorrow for the next batch."}</p><div class="acts" style="margin-top:20px"><a class="btn pri" href="#library">Read a story</a><a class="btn" href="#words">My words</a></div></section>`;return}
+  const key=R.q[0],o=getItem(key);if(!o){R.q.shift();card();return}
+  const head=`<p class="stats">${R.done} done · ${R.q.length} left${!o.seen?" · new":o.lapses>=4?" · tricky":""}</p>`;
+  const keys=`<p class="keys">Keyboard: Space shows the answer · 1 Again · 2 Hard · 3 Good · 4 Easy</p>`;
+  if(key.startsWith("g:")){R.mode="gram";
+    view.innerHTML=`<section class="band rv">${head}<div class="card"><p class="pos">Grammar · ${esc(o.t)}</p>
+    <p class="gxs big" lang="de">${esc(o.pre)}<span class="gap">${R.flip?`<b>${esc(o.ans)}</b>`:"_____"}</span>${esc(o.post)}</p>${o.hint?`<p class="ctxen">Hint: ${esc(o.hint)}</p>`:""}<p class="ctxen">${esc(o.en)}</p>
+    ${R.flip?`<p class="verdict">${R.ok?"Correct":`Not quite: it's <span lang="de">${esc(o.ans)}</span>`}${R.typed&&!R.ok?` (you typed “${esc(R.typed)}”)`:""}</p><p class="ctxen">From ${esc(o.story)}</p>`
+    :`<form class="typ" id="tf"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" lang="de" aria-label="Missing word" placeholder="Missing word"><button class="btn pri">Check</button></form>`}</div>
+    ${R.flip?grades(o,R.ok?2:0):`<div class="acts"><button id="skipt" class="btn">I don't know</button></div>`}${keys}</section>`;
+    const ti=$("#ti");if(ti)ti.focus();return}
+  const w=o,g=gender(w.lemma,w.pos,w.pl||(NOUN[w.lemma]&&NOUN[w.lemma][0])),pl=w.pl||(NOUN[w.lemma]&&NOUN[w.lemma][0])||"",mn=mnOf(w);
+  const mode=w.seen&&w.step===-1&&w.reps>=2&&w.reps%2===0?"type":g?"art":"read";R.mode=mode;R.g=g;
+  const re=w.form?new RegExp(`(^|[^\\p{L}])(${w.form.replace(/[^\p{L}-]/gu,"")})(?=[^\\p{L}]|$)`,"iu"):null;
+  let ctx=esc(w.ctx);if(re&&w.form)ctx=mode==="type"&&!R.flip?ctx.replace(re,"$1_____"):ctx.replace(re,"$1<b>$2</b>");
+  const back=`<p class="mean">${esc(w.en)}</p>${pl&&pl!=="—"?`<p class="plu">Plural: <span lang="de">${esc(pl)}</span></p>`:""}${mn?`<p class="hook"><b>Memory hook.</b> ${esc(mn)}</p>`:""}${w.ctxEn?`<p class="ctxen">${esc(w.ctxEn)}</p>`:""}`;
+  let body,sug=-1;
+  if(mode==="art"){body=`<p class="pos">noun · der, die or das?</p><p class="lem" lang="de">${R.flip?artHTML(w.lemma,g):esc(bare(w.lemma))}</p>
+    ${R.flip?`<p class="verdict">${R.ok?`Right, it's ${esc(g)}.`:`It's <span class="g-${GC[g]}">${esc(g)}</span>, not ${esc(R.typed)}.`}</p>`:`<div class="arts">${["der","die","das"].map((x,n)=>`<button class="art g-${GC[x]}" data-art="${x}">${x}<small>${n+1}</small></button>`).join("")}</div>`}
+    ${R.flip?`<p class="ctx" lang="de">${ctx}</p>${back}`:`<p class="ctxen">The example sentence appears after you choose, since its article could give the answer away.</p>`}`;sug=R.flip?(R.ok?2:0):-1}
+  else if(mode==="read"){body=`<p class="pos">${esc(w.pos)}</p><p class="lem" lang="de">${esc(w.lemma)}</p><p class="ctx" lang="de">${ctx}</p>${R.flip?back:""}`}
+  else{body=`<p class="pos">Type the German${g?", with der/die/das":""} · ${esc(w.pos)}</p><p class="lem" style="font-size:clamp(26px,5vw,36px)">${esc(w.en)}</p><p class="ctx" lang="de">${ctx}</p>${w.ctxEn&&!R.flip?`<p class="ctxen">${esc(w.ctxEn)}</p>`:""}
+    ${R.flip?`<p class="verdict">${esc(R.msg||"")} <span lang="de">${artHTML(w.lemma,g)}</span>${R.typed&&!R.ok?` (you typed “${esc(R.typed)}”)`:""}</p>${back}`:`<form class="typ" id="tf"><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" lang="de" aria-label="Your answer in German" placeholder="${g?"e.g. die Wohnung":"Answer in German"}"><button class="btn pri">Check</button></form>`}`;sug=R.flip?R.sug:-1}
+  view.innerHTML=`<section class="band rv">${head}<div class="card">${body}</div>
+  ${R.flip?grades(w,sug):`<div class="acts">${mode==="read"?`<button id="flip" class="btn pri">Show answer</button>`:""}<button id="hear" class="btn"${canAudio()?"":" disabled"}>Listen</button>${mode==="type"?`<button id="skipt" class="btn">I don't know</button>`:""}</div>`}
+  <p class="keys">${mode==="art"&&!R.flip?"Keyboard: 1 der · 2 die · 3 das":"Keyboard: Space shows the answer · 1 Again · 2 Hard · 3 Good · 4 Easy"}</p></section>`;
+  const ti=$("#ti");if(ti)ti.focus()}
+function checkTyped(v){const key=R.q[0],o=getItem(key);R.typed=v;R.flip=true;
+  if(key.startsWith("g:")){R.ok=v.trim().toLowerCase()===o.ans.toLowerCase();card();return}
+  const g=R.g,nounOk=norm(v)===norm(o.lemma)||norm(v)===norm(o.form),m=/^(der|die|das)\s/i.exec(v.trim()),art=m?m[1].toLowerCase():"";
+  if(!g){R.ok=nounOk;R.msg=nounOk?"Correct:":"Not quite:";R.sug=nounOk?2:0}
+  else if(nounOk&&art===g){R.ok=true;R.msg="Correct:";R.sug=2}
+  else if(nounOk&&!art){R.ok=false;R.msg="Right word, now add the article:";R.sug=1}
+  else if(nounOk){R.ok=false;R.msg=`Right word, wrong article (not ${art}):`;R.sug=0}
+  else{R.ok=false;R.msg="Not quite:";R.sug=0}
+  card();if(R.ok)say(bare(o.lemma))}
+function grade(g){const k=R.q.shift(),o=getItem(k);if(!o)return card();const now=Date.now();
+  let n=sched(o,g,now);if(n.step===-1&&n.ivl>=3)n.due+=Math.round((Math.random()-.5)*.1*n.ivl*DAY);
+  if(!o.seen){n.seen=true;if(S.newDay!==today()){S.newDay=today();S.newCount=0}S.newCount++}
+  n.last=now;setItem(k,n);
+  if(n.due-now<20*MIN)R.q.splice(Math.min(R.q.length,3),0,k);
+  R.done++;R.flip=false;R.typed=null;R.ok=false;R.msg="";markDay();card()}
+
+/* ---------- grammar practice ---------- */
+function gxItems(s,gi){const g=s.g[gi],set=new Set(g.hl);return g.at.map(i=>{const toks=s.s[i][0].match(TOK)||[];let first=-1,best=-1;
+  toks.forEach((t,j)=>{if(!ISW.test(t)||!set.has(t.toLowerCase()))return;if(first<0)first=j;const e=look(t.toLowerCase(),s);if(best<0&&e&&bare(e.lemma).replace(/^sich\s+/i,"").toLowerCase()!==t.toLowerCase())best=j});
+  const j=best>=0?best:first;if(j<0)return null;const ans=toks[j],e=look(ans.toLowerCase(),s);let hint=e?bare(e.lemma):"";if(hint.toLowerCase()===ans.toLowerCase())hint="";
+  return{id:`${s.id}~${gi}~${i}`,sid:s.id,story:s.title,t:g.t,i,pre:toks.slice(0,j).join(""),post:toks.slice(j+1).join(""),ans,hint,en:s.s[i][1]}}).filter(Boolean)}
+let GX=null;
+function gxStart(gi){GX={gi,items:gxItems(cur,gi),n:0,right:0,checked:false,typed:""};gxRender()}
+function gxRender(){const box=$(`#gx-${GX.gi}`);if(!box)return;$$(".gx").forEach(b=>{if(b!==box)b.innerHTML=""});
+  if(GX.n>=GX.items.length){box.innerHTML=`<div class="gxbox"><p class="verdict">${GX.right} of ${GX.items.length} right.</p><p class="gtr">These sentences are now in your Review, so they'll come back on the same schedule as your words.</p><div class="acts"><button class="btn sm" data-gx="${GX.gi}">Practise again</button><a class="btn sm" href="#review">Go to Review</a></div></div>`;return}
+  const it=GX.items[GX.n];
+  box.innerHTML=`<div class="gxbox"><p class="gtr">${GX.n+1} of ${GX.items.length} · fill the gap</p><p class="gxs" lang="de">${esc(it.pre)}<span class="gap">${GX.checked?`<b>${esc(it.ans)}</b>`:"_____"}</span>${esc(it.post)}</p>${it.hint?`<p class="gtr">Hint: ${esc(it.hint)}</p>`:""}<p class="gtr">${esc(it.en)}</p>
+  ${GX.checked?`<p class="verdict">${GX.ok?"Correct":`Not quite: it's <span lang="de">${esc(it.ans)}</span>`}</p><button class="btn pri sm" id="gxnext">${GX.n+1<GX.items.length?"Next":"Finish"}</button>`
+  :`<form class="typ gxf" id="gxf"><input id="gxi" autocomplete="off" autocapitalize="off" spellcheck="false" lang="de" aria-label="Missing word" placeholder="Missing word"><button class="btn pri sm">Check</button></form>`}</div>`;
+  const inp=$("#gxi");if(inp)inp.focus({preventScroll:true})}
+function gxCheck(v){const it=GX.items[GX.n],ok=v.trim().toLowerCase()===it.ans.toLowerCase(),now=Date.now();GX.checked=true;GX.ok=ok;if(ok)GX.right++;
+  const old=S.gc[it.id];
+  if(old)S.gc[it.id]={...sched(old,ok?2:0,now),last:now};
+  else S.gc[it.id]={...it,added:now,seen:true,ef:2.5,lapses:0,reps:ok?1:0,ivl:ok?1:0,step:ok?-1:0,due:ok?now+DAY:now+10*MIN,last:now};
+  persist();gxRender()}
+
+/* ---------- grammar index ---------- */
+function gindex(){nav("grammar");const m=new Map();
+  for(const s of all())(s.meta?(s.gt||[]).map(t=>({t,x:""})):s.g).forEach((g,gi)=>{const k=g.t.toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-zäöüß ]/g,"").trim();if(!m.has(k))m.set(k,{t:g.t,x:g.x,list:[]});m.get(k).list.push({s,gi})});
+  const groups=[...m.values()].sort((a,b)=>b.list.length-a.list.length||a.t.localeCompare(b.t));
+  const inRev=t=>GCD().filter(c=>c.t===t).length;
+  view.innerHTML=`<section class="band wrap"><h1>Grammar</h1><p class="stats">${groups.length} topics across ${all().length} stories. Open a story to read the explanation and practise; practised sentences join your Review.</p>
+  <div class="gidx">${groups.map(gr=>{const n=inRev(gr.t);return `<article class="gi"><h3>${esc(gr.t)}</h3><p class="gtr">${gr.list.length} stor${gr.list.length===1?"y":"ies"}${n?` · ${n} sentence${n===1?"":"s"} in review`:""}</p><div class="chips">${gr.list.map(x=>`<a class="chip sm" data-og href="#story-${esc(x.s.id)}">${x.s.level} · ${esc(x.s.title)}</a>`).join("")}</div></article>`}).join("")}</div></section>`}
+
+/* ---------- word sheet ---------- */
+let sk=null,si=0;
+function openSheet(el){$$(".w.sel").forEach(e=>e.classList.remove("sel"));el.classList.add("sel");
+  sk=el.dataset.k;si=+el.dataset.i;const e=look(sk,cur),surface=el.textContent;
+  $("#shw").textContent=surface;$("#shpos").textContent=e?(e.g?`noun · ${e.g}`:e.pos):"word";
+  const l=$("#shl");l.innerHTML=e&&(e.g||e.lemma.toLowerCase()!==sk)?"→ "+artHTML(e.lemma,e.g):"";
+  const en=$("#shen");if(e)en.textContent=e.en;else en.innerHTML=`Not in this story's glossary. <a href="https://www.dict.cc/?s=${encodeURIComponent(surface)}">Look it up on dict.cc</a>`;
+  const pl=$("#shpl");pl.innerHTML=e&&e.pl&&e.pl!=="—"?`Plural: <span lang="de">${esc(e.pl)}</span>`:e&&e.pl==="—"?"No plural":"";pl.hidden=!pl.innerHTML;
+  const mn=$("#shmn"),r=e&&e.g?rule(e.lemma,e.g):"";
+  mn.innerHTML=(e&&e.mn?`<p><b>Memory hook.</b> ${esc(e.mn)}</p>`:"")+(r?`<p><b>Gender tip.</b> ${esc(r)}</p>`:"")+(e&&e.g?`<p class="leg">Gender pictures: <span class="g-m">der = ${GPIC.der}</span> · <span class="g-f">die = ${GPIC.die}</span> · <span class="g-n">das = ${GPIC.das}</span></p>`:"");mn.hidden=!mn.innerHTML;
+  $("#shs").textContent=cur.s[si][1];
+  const b=$("#shsave");b.disabled=!e;b.textContent=e&&S.words[e.lemma]?"Saved · remove":"Save word";
+  $("#shsay").disabled=!canAudio();
+  $("#sheet").hidden=false;document.body.classList.add("sheet-open");say(e&&e.g?e.lemma:surface)}
+function closeSheet(){$("#sheet").hidden=true;document.body.classList.remove("sheet-open");$$(".w.sel").forEach(e=>e.classList.remove("sel"))}
+function marks(){$$(".w").forEach(w=>{const e=look(w.dataset.k,cur);w.classList.toggle("sv",!!(e&&S.words[e.lemma]))})}
+$("#shx").onclick=closeSheet;
+$("#shsay").onclick=()=>{const e=look(sk,cur);say(e&&e.g?e.lemma:$("#shw").textContent)};
+$("#shsave").onclick=()=>{const e=look(sk,cur);if(!e)return;const now=Date.now();
+  if(S.words[e.lemma]){delete S.words[e.lemma];S.del[e.lemma]=now}
+  else{delete S.del[e.lemma];S.words[e.lemma]={lemma:e.lemma,en:e.en,pos:e.pos,pl:e.pl,mn:e.mn,form:$("#shw").textContent,ctx:cur.s[si][0],ctxEn:cur.s[si][1],story:cur.title,sid:cur.id,added:now,due:now,ivl:0,ef:2.5,reps:0,lapses:0,step:0,seen:false,last:now}}
+  persist();marks();nav("story");$("#shsave").textContent=S.words[e.lemma]?"Saved · remove":"Save word"};
+
+/* ---------- events ---------- */
+view.addEventListener("click",ev=>{const t=ev.target;
+  const f=t.closest("[data-f]");if(f){S.f=f.dataset.f;persist();lib();return}
+  const sr=t.closest("[data-src]");if(sr){S.src=sr.dataset.src;persist();lib();return}
+  if(t.id==="install"&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;if(vname==="library")lib()});return}
+  if(t.id==="signin"){signIn();return}
+  if(t.id==="signout"){signOut();return}
+  if(t.id==="syncnow"){sync(true);return}
+  if(t.id==="doimport"){doImport();return}
+  if(t.closest("#gtab")||t.closest("#gbar")){setG(!S.gopen);return}
+  const gx=t.closest("[data-gx]");if(gx){gxStart(+gx.dataset.gx);return}
+  if(t.id==="gxnext"){GX.n++;GX.checked=false;gxRender();return}
+  const ar=t.closest("[data-art]");if(ar&&R){R.typed=ar.dataset.art;R.ok=ar.dataset.art===R.g;R.flip=true;card();say(getItem(R.q[0]).lemma);return}
+  if(t.closest("[data-og]")){S.gopen=true;saveLocal();return}
+  if(t.closest("#gclose")){setG(false);return}
+  const w=t.closest(".w");if(w){openSheet(w);return}
+  const j=t.closest("[data-j]");if(j){if(innerWidth<1100)setG(false);const el=$(`.s[data-i="${j.dataset.j}"]`);if(el){hi(+j.dataset.j);setTimeout(clearHi,2200)}return}
+  const gs=t.closest("[data-gs]");if(gs){if(innerWidth<1100)setG(false);const g=cur.g[+gs.dataset.gs],on=gs.textContent.startsWith("Highlight");$$(".w.gm").forEach(e=>e.classList.remove("gm"));$$("[data-gs]").forEach(b=>b.textContent="Highlight in the text");
+    if(on){const set=new Set(g.hl);let first=null;$$(".w").forEach(e=>{if(g.at.includes(+e.dataset.i)&&set.has(e.dataset.k)){e.classList.add("gm");first=first||e}});gs.textContent="Remove highlight";if(first)first.scrollIntoView({block:"center",behavior:"smooth"})}return}
+  const o=t.closest(".opt");if(o&&!o.disabled){const qd=o.closest(".q"),q=cur.quiz[+qd.dataset.q],k=+o.dataset.o;
+    qd.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("ok")});if(k!==q.a)o.classList.add("no");else right++;
+    ans++;if(ans===cur.quiz.length)$("#score").textContent=`${right} of ${cur.quiz.length} correct.${right===cur.quiz.length?" Sehr gut!":" Tap the words you missed and read it once more."}`;return}
+  if(t.id==="play"){playing?stop():playFrom(0);return}
+  if(t.id==="fin"){if(!S.done.includes(cur.id))S.done.push(cur.id);markDay();t.textContent="Read";t.disabled=true;return}
+  if(t.id==="rmstory"){if(!rmArm){rmArm=true;t.textContent="Tap again to remove it for good";return}
+    location.hash="library";return}
+  if(t.id==="rstart"){startReview();return}
+  if(t.id==="flip"){R.flip=true;card();return}
+  if(t.id==="skipt"){R.flip=true;R.ok=false;R.typed="";R.msg="It's";R.sug=0;card();return}
+  const gb=t.closest("[data-g]");if(gb&&R){grade(+gb.dataset.g);return}
+  if(t.id==="hear"){const w=R&&S.words[R.q[0]];if(w)say(w.lemma.replace(/^(der|die|das)\s+/i,m=>m));return}
+  const d=t.closest("[data-del]");if(d){delete S.words[d.dataset.del];S.del[d.dataset.del]=Date.now();persist();if(!W().length)words();else{rows($("#q").value);nav("words")}}
+});
+view.addEventListener("submit",ev=>{const id=ev.target.id;if(id==="tf"){ev.preventDefault();const v=$("#ti").value.trim();if(v)checkTyped(v)}
+  else if(id==="gxf"){ev.preventDefault();const v=$("#gxi").value.trim();if(v)gxCheck(v)}});
+view.addEventListener("change",ev=>{const t=ev.target;
+  if(t.id==="tr"){S.tr=t.checked;persist();$("#txt").classList.toggle("tr",S.tr)}
+  if(t.id==="gcolt"){S.gcol=t.checked;persist();$("#txt").classList.toggle("gcol",S.gcol)}
+  if(t.id==="rate"){S.rate=+t.value;persist();if(playing){const n=$(".s.now");playFrom(n?+n.dataset.i:0)}}
+});
+view.addEventListener("input",ev=>{const t=ev.target;if(t.id==="q")rows(t.value);if(t.id==="lq"){S.q=t.value;S._lqFocus=true;lib()}});
+view.addEventListener("click",ev=>{const wf=ev.target.closest("[data-wf]");if(wf){S.wf=wf.dataset.wf;persist();words()}});
+view.addEventListener("keydown",ev=>{const w=ev.target.closest&&ev.target.closest(".w");if(w&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();openSheet(w)}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){if(!$("#sheet").hidden)closeSheet();else if(S.gopen&&innerWidth<1100)setG(false)}
+  if(vname==="review"&&R&&R.q.length&&!/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)){
+    if(ev.key===" "&&!R.flip&&R.mode==="read"){ev.preventDefault();R.flip=true;card()}
+    else if(!R.flip&&R.mode==="art"&&/^[1-3]$/.test(ev.key)){const x=["der","die","das"][+ev.key-1];R.typed=x;R.ok=x===R.g;R.flip=true;card()}
+    else if(R.flip&&/^[1-4]$/.test(ev.key))grade(+ev.key-1)}});
+
+function route(){stop();closeSheet();document.body.classList.remove("gopen");const h=location.hash.slice(1)||"library";
+  if(h.startsWith("story-")){nav("story");story(h.slice(6))}
+  else if(h==="words")words();
+  else if(h==="review")review();
+  else if(h==="grammar")gindex();
+  else lib();
+  window.scrollTo(0,0)}
+function rerender(){if(vname==="library")lib();else if(pending&&all().some(s=>s.id===pending))route();else if(vname==="review"&&!R)review();else if(vname==="words"&&document.activeElement?.id!=="q")words();else if(vname==="grammar")gindex();else{nav(vname);if(vname==="story")marks()}}
+
+
+/* ---------- stories from the site ---------- */
+async function loadStories(){try{const r=await fetch("stories/index.json",{cache:"no-cache"});if(!r.ok)throw 0;const arr=await r.json();
+  WEEK=(Array.isArray(arr)?arr:[]).filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string").map(x=>({id:x.id.replace(/[^\w-]/g,""),level:["A1","A2","B1","B2"].includes(x.level)?x.level:"A2",title:String(x.title),topic:String(x.topic||"Story"),min:parseInt(x.min)||3,added:String(x.added||"").slice(0,10),gt:Array.isArray(x.gt)?x.gt.map(String):[],g:[],s:[],quiz:[],gl:{},src:"weekly",meta:true}));
+  rerender()}catch(e){}}
+
+/* ---------- Google Drive sync ---------- */
+const CLIENT_ID="560923613322-rghg3k0m1que8u76efmfeo7hopijumjc.apps.googleusercontent.com",SCOPE="https://www.googleapis.com/auth/drive.appdata",FILE="lesezeit-progress.json";
+let gTok=null,gExp=0,tokenClient=null,syncState=ACCT?"tap":"off",syncing=false,syncAgain=false,lastSync=0,autoTried=false,deferredInstall=null;
+try{const t=JSON.parse(localStorage.getItem("lz-tok")||"null");if(t&&t.e>Date.now()){gTok=t.t;gExp=t.e;syncState="ok"}}catch(e){}
+function toast(t){let el=$("#toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,4500)}
+function syncText(){return syncState==="ok"?(lastSync?`Synced at ${new Date(lastSync).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}.`:"Sync is on."):syncState==="busy"?"Syncing…":syncState==="tap"?"Sync is paused until you reconnect (Google sign-ins last about an hour). Tap Sync now.":syncState==="error"?"The last sync failed. Check your connection and tap Sync now.":""}
+function setSync(st){syncState=st;const p=$("#syncpill");if(p){p.hidden=false;p.textContent=!ACCT?"Sign in":st==="ok"?"Synced":st==="busy"?"Syncing…":st==="tap"?"Tap to sync":"Sync failed";p.className="pill "+(ACCT?st:"off")}
+  const a=$("#account");if(a&&vname==="library"){const t=document.createElement("div");t.innerHTML=appHTML();a.replaceWith(t.firstElementChild)}}
+function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>res();s.onerror=rej;document.head.appendChild(s)})}
+function initGIS(){if(tokenClient||!(window.google&&google.accounts&&google.accounts.oauth2))return;
+  tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:onToken,error_callback:e=>{setSync(ACCT?"tap":"off");if(e&&e.type==="popup_failed_to_open")toast("Your browser blocked the Google window. Allow pop-ups for this site and try again.")}})}
+function signIn(){if(!tokenClient){toast("Google sign-in is still loading. Try again in a moment.");loadGIS().then(initGIS).catch(()=>toast("Couldn't reach Google. Are you online?"));return}
+  tokenClient.requestAccessToken(ACCT?{prompt:"",login_hint:ACCT.email||""}:{prompt:"select_account"})}
+async function gfetch(url,opt={}){if(!gTok||Date.now()>gExp)throw{code:"auth"};const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+gTok}});
+  if(r.status===401){gTok=null;throw{code:"auth"}}if(!r.ok)throw{code:"http",status:r.status};return r}
+async function onToken(r){if(!r||r.error||!r.access_token){setSync(ACCT?"tap":"off");return}
+  gTok=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-120)*1000;try{localStorage.setItem("lz-tok",JSON.stringify({t:gTok,e:gExp}))}catch(e){}
+  if(!ACCT){let info={id:"me",email:"",name:""};
+    try{const j=await(await gfetch("https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,permissionId)")).json();info={id:String(j.user.permissionId||"me").replace(/[^\w-]/g,""),email:String(j.user.emailAddress||""),name:String(j.user.displayName||"")}}catch(e){}
+    const guest=JSON.parse(JSON.stringify(S));ACCT=info;try{localStorage.setItem("lz-acct",JSON.stringify(ACCT))}catch(e){}
+    loadLocal();merge(guest);for(const k of["tr","gcol","rate","f","src","wf","gopen"])if(guest[k]!==undefined)S[k]=guest[k];saveLocal();
+    try{localStorage.removeItem(KEY0+":guest")}catch(e){}toast(`Signed in${info.email?" as "+info.email:""}. Syncing your progress…`)}
+  sync()}
+function signOut(){try{if(gTok)google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}
+  try{if(ACCT){localStorage.removeItem(SKEY());localStorage.removeItem("lz-file:"+ACCT.id)}localStorage.removeItem("lz-tok");localStorage.removeItem("lz-acct")}catch(e){}
+  ACCT=null;gTok=null;gExp=0;loadLocal();setSync("off");route();toast("Signed out. Your progress stays safe in your Google Drive.")}
+async function sync(manual){if(!ACCT)return;if(!gTok||Date.now()>gExp){setSync("tap");if(manual)signIn();return}
+  if(syncing){syncAgain=true;return}syncing=true;setSync("busy");const before=JSON.stringify([S.words,S.gc,S.done,S.mn]);
+  try{let id=null;try{id=localStorage.getItem("lz-file:"+ACCT.id)}catch(e){}
+    if(!id){const j=await(await gfetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent(`name='${FILE}'`))).json();id=j.files&&j.files[0]?j.files[0].id:null}
+    if(id){let res=null;try{res=await gfetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`)}catch(e){if(e&&e.status===404)id=null;else throw e}
+      if(res){const txt=await res.text();if(txt){try{merge(JSON.parse(txt))}catch(e){}}}}
+    saveLocal();const body=JSON.stringify(S);
+    if(id)await gfetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(id)}?uploadType=media`,{method:"PATCH",headers:{"Content-Type":"application/json"},body});
+    else{const fd=new FormData();fd.append("metadata",new Blob([JSON.stringify({name:FILE,parents:["appDataFolder"]})],{type:"application/json"}));fd.append("file",new Blob([body],{type:"application/json"}));
+      id=(await(await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:fd})).json()).id}
+    try{localStorage.setItem("lz-file:"+ACCT.id,id)}catch(e){}lastSync=Date.now();setSync("ok");
+    if(JSON.stringify([S.words,S.gc,S.done,S.mn])!==before)rerender();if(manual)toast("Synced.")}
+  catch(e){setSync(e&&e.code==="auth"?"tap":"error");if(manual&&e&&e.code==="auth")signIn()}
+  finally{syncing=false;if(syncAgain){syncAgain=false;sync()}}}
+document.addEventListener("click",ev=>{if(syncState==="tap"&&ACCT&&tokenClient&&!autoTried&&!ev.target.closest("#signout,#syncpill,#syncnow")){autoTried=true;tokenClient.requestAccessToken({prompt:"",login_hint:ACCT.email||""})}},true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&ACCT&&gTok)sync()});
+setInterval(()=>{if(document.visibilityState==="visible"&&ACCT&&gTok)sync()},5*60*1000);
+$("#syncpill").addEventListener("click",()=>{if(!ACCT||syncState==="tap")signIn();else sync(true)});
+
+/* ---------- import from the Claude version ---------- */
+function doImport(){const m=$("#impmsg"),raw=($("#imp").value||"").trim();if(!raw){m.textContent="Paste the code first.";return}
+  try{const obj=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/\s+/g,"")))));const r=obj&&obj.S;if(!r||typeof r!=="object")throw 0;
+    const n0=W().length;merge(r);for(const k of["tr","gcol","rate"])if(r[k]!==undefined)S[k]=r[k];persist();
+    m.textContent=`Imported. You now have ${W().length} saved words (${W().length-n0} new) and ${S.done.length} finished stories.`;$("#imp").value="";nav(vname)}
+  catch(e){m.textContent="That code didn't work. Copy it again from the old version and paste the whole thing."}}
+
+/* ---------- install + account section ---------- */
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(vname==="library")lib()});
+function appHTML(){const acc=ACCT?`<p>Signed in${ACCT.email?` as <b>${esc(ACCT.email)}</b>`:""}. ${esc(syncText())}</p><div class="acts"><button id="syncnow" class="btn sm">Sync now</button><button id="signout" class="btn sm">Sign out</button></div>`
+  :`<p>Sign in with Google to keep your words and progress safe and in sync on all your devices. Lesezeit keeps one small file in a hidden app folder in your own Google Drive and can't see anything else there.</p><button id="signin" class="btn pri">Sign in with Google</button>`;
+  const inst=isStandalone()?`<p>You're using the installed app.</p>`:deferredInstall?`<p>Install Lesezeit on this device. It opens like an app and works offline.</p><button id="install" class="btn pri">Install app</button>`
+  :`<p><b>Android:</b> in Chrome, tap ⋮ → <b>Install app</b> (or Add to Home screen).</p><p><b>Mac:</b> in Chrome, click the install icon at the right of the address bar; in Safari, File → <b>Add to Dock</b>.</p><p><b>iPhone:</b> Share → <b>Add to Home Screen</b>.</p>`;
+  return `<section class="band sec apps" id="account"><h2>App & sync</h2><div class="appg">
+  <div class="appc"><h3>Sync</h3>${acc}</div><div class="appc"><h3>Install</h3>${inst}</div>
+  <div class="appc"><h3>Moving from the old version?</h3><p>In the old Lesezeit on Claude, tap <b>Copy my progress</b> at the bottom of the Library, then paste it here.</p><textarea id="imp" rows="3" placeholder="Paste the code here" aria-label="Progress code"></textarea><div class="acts" style="margin-top:8px"><button id="doimport" class="btn sm">Import</button></div><p id="impmsg" class="gtr" aria-live="polite"></p></div></div>
+  <p class="note" style="margin-top:16px"><a href="privacy.html">Privacy</a></p></section>`}
+
+/* ---------- start ---------- */
+addEventListener("hashchange",route);route();setSync(syncState);loadStories();
+loadGIS().then(()=>{initGIS();if(ACCT&&gTok)sync()}).catch(()=>{});
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+}
+</script>
+</body>
+</html>
