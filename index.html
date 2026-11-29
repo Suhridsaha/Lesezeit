@@ -741,7 +741,7 @@ function openSheet(el){$$(".w.sel").forEach(e=>e.classList.remove("sel"));el.cla
   $("#shs").textContent=cur.s[si][1];
   const b=$("#shsave");b.disabled=!e;b.textContent=e&&S.words[e.lemma]?"Saved · remove":"Save word";
   $("#shsay").disabled=!canAudio();
-  $("#sheet").hidden=false;document.body.classList.add("sheet-open");say(e&&e.g?e.lemma:surface)}
+  $("#sheet").hidden=false;document.body.classList.add("sheet-open")}
 function closeSheet(){$("#sheet").hidden=true;document.body.classList.remove("sheet-open");$$(".w.sel").forEach(e=>e.classList.remove("sel"))}
 function marks(){$$(".w").forEach(w=>{const e=look(w.dataset.k,cur);w.classList.toggle("sv",!!(e&&S.words[e.lemma]))})}
 $("#shx").onclick=closeSheet;
