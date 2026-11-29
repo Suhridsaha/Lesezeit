@@ -562,8 +562,13 @@ function sched(w0,g,now){const w={...w0},m=x=>now+x*MIN;
 
 /* ---------- audio ---------- */
 const ss=window.speechSynthesis;let voices=[],run=0,playing=false;
-const loadV=()=>{try{voices=ss.getVoices()}catch(e){}};if(ss){loadV();ss.onvoiceschanged=loadV}
-function synth(t,cb){if(!ss){cb&&cb();return}try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=S.rate;const v=voices.find(v=>/^de/i.test(v.lang));if(v)u.voice=v;if(cb){u.onend=cb;u.onerror=cb}ss.speak(u)}catch(e){cb&&cb()}}
+const loadV=()=>{try{voices=ss.getVoices()}catch(e){}if(typeof fillVoices==="function")fillVoices()};if(ss){loadV();ss.onvoiceschanged=loadV}
+function vscore(v){const n=v.name;let s=0;if(/natural|neural/i.test(n))s+=60;if(/premium/i.test(n))s+=55;if(/enhanced|verbessert/i.test(n))s+=40;if(/online/i.test(n))s+=20;if(/^google/i.test(n))s+=35;if(/^de[-_]DE/i.test(v.lang))s+=5;if(!v.localService)s+=5;if(/espeak|compact|eloquence|grandma|grandpa|shelley|rocko|flo|reed|sandy|eddy/i.test(n))s-=60;return s}
+const deVoices=()=>voices.filter(v=>/^de/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));
+const pickVoice=()=>{const dv=deVoices();return dv.find(v=>v.name===S.voice)||dv[0]||null};
+function synth(t,cb){if(!ss){cb&&cb();return}try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=S.rate;const v=pickVoice();if(v){try{u.voice=v;u.lang=v.lang}catch(e){}}if(cb){u.onend=cb;u.onerror=cb}ss.speak(u)}catch(e){cb&&cb()}}
+function voiceOpts(){const dv=deVoices();if(!dv.length)return"";const cur=pickVoice();return dv.map((v,i)=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${esc(v.name.replace(/\s*\((?:Deutsch|German).*$/i,""))}${i===0?" · best":""}</option>`).join("")}
+function fillVoices(){const s=$("#voicesel");if(!s)return;const o=voiceOpts();s.innerHTML=o||'<option>Device default</option>';s.closest("label").hidden=!o}
 function say(t){if(tts){tts.speak(t,{language:"de",rate:S.rate}).catch(()=>{})}else synth(t)}
 const canAudio=()=>!!(tts||ss);
 function clearHi(){$$(".s.now").forEach(e=>e.classList.remove("now"))}
@@ -611,7 +616,7 @@ function story(id){const s=all().find(x=>x.id===id);
   <figure class="hero"><img src="${artURL(s)}" alt="Illustration for ${esc(s.title)}"></figure>
   <p class="meta">${s.level} · ${esc(s.topic)} · ${s.min} min read · ${SRC[s.src]}${s.added?" · "+esc(s.added):""}</p><h1 lang="de">${esc(s.title)}</h1></section>
   <div class="bar"><div class="bar-in"><button id="play" class="btn pri"${canAudio()?"":" disabled title=\"Speech isn't available in this browser\""}>Listen</button>
-  <label>Speed <select id="rate"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option></select></label>
+  <label hidden>Voice <select id="voicesel" aria-label="Voice"></select></label><label>Speed <select id="rate"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option></select></label>
   <label><input type="checkbox" id="tr"${S.tr?" checked":""}> Translations</label><label title="der blue · die red · das green"><input type="checkbox" id="gcolt"${S.gcol?" checked":""}> Gender colours</label>${s.g.length?`<button id="gbar" class="btn sm gbar">Grammar</button>`:""}<span class="hint">Tap any word to look it up</span></div></div>
   <article id="txt" class="txt${S.tr?" tr":""}${S.gcol?" gcol":""}" lang="de">${s.s.map((x,i)=>sent(x,i,s)).join(" ")}</article>
   ${s.g.length?`<button id="gtab" class="gtab" aria-expanded="${S.gopen?"true":"false"}" aria-controls="gp">Grammar <span>${s.g.length}</span></button>
@@ -622,7 +627,7 @@ function story(id){const s=all().find(x=>x.id===id);
     ${g.at.length?`<div class="acts gacts"><button class="btn pri sm" data-gx="${gi}">Practise · ${gxItems(s,gi).length}</button><button class="btn sm" data-gs="${gi}">Highlight in the text</button></div><div class="gx" id="gx-${gi}"></div>`:""}</article>`).join("")}</aside>`:""}
   ${s.quiz.length?`<section class="band quiz"><h2>Did you understand?</h2>${s.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><p lang="de">${esc(q.q)}</p><div class="opts">${q.o.map((o,oi)=>`<button class="opt" data-o="${oi}" lang="de">${esc(o)}</button>`).join("")}</div></div>`).join("")}<p id="score" aria-live="polite"></p>`:`<section class="band quiz">`}
   <div class="done-row"><button id="fin" class="btn pri"${done?" disabled":""}>${done?"Read":"Mark as read"}</button>${next&&next.id!==s.id?`<a class="btn" href="#story-${esc(next.id)}">Next: ${esc(next.title)} →</a>`:""}${s.src==="mine"?`<button class="del" id="rmstory">Remove this story</button>`:""}</div></section>`;
-  $("#rate").value=String(S.rate);document.body.classList.toggle("gopen",!!(S.gopen&&s.g.length))}
+  $("#rate").value=String(S.rate);fillVoices();document.body.classList.toggle("gopen",!!(S.gopen&&s.g.length))}
 function setG(open){S.gopen=open;saveLocal();document.body.classList.toggle("gopen",open);const p=$("#gp"),t=$("#gtab");if(p)p.hidden=!open;if(t)t.setAttribute("aria-expanded",String(open));if(open&&p){p.scrollTop=0;const c=$("#gclose");if(c&&innerWidth<1100)c.focus()}}
 
 /* ---------- words view ---------- */
@@ -784,6 +789,7 @@ view.addEventListener("submit",ev=>{const id=ev.target.id;if(id==="tf"){ev.preve
 view.addEventListener("change",ev=>{const t=ev.target;
   if(t.id==="tr"){S.tr=t.checked;persist();$("#txt").classList.toggle("tr",S.tr)}
   if(t.id==="gcolt"){S.gcol=t.checked;persist();$("#txt").classList.toggle("gcol",S.gcol)}
+  if(t.id==="voicesel"){S.voice=t.value;persist();stop();synth("Hallo! So klinge ich, wenn ich Geschichten vorlese.");return}
   if(t.id==="rate"){S.rate=+t.value;persist();if(playing){const n=$(".s.now");playFrom(n?+n.dataset.i:0)}}
 });
 view.addEventListener("input",ev=>{const t=ev.target;if(t.id==="q")rows(t.value);if(t.id==="lq"){S.q=t.value;S._lqFocus=true;lib()}});
@@ -871,6 +877,10 @@ function appHTML(){const acc=ACCT?`<p>Signed in${ACCT.email?` as <b>${esc(ACCT.e
   :`<p><b>Android:</b> in Chrome, tap ⋮ → <b>Install app</b> (or Add to Home screen).</p><p><b>Mac:</b> in Chrome, click the install icon at the right of the address bar; in Safari, File → <b>Add to Dock</b>.</p><p><b>iPhone:</b> Share → <b>Add to Home Screen</b>.</p>`;
   return `<section class="band sec apps" id="account"><h2>App & sync</h2><div class="appg">
   <div class="appc"><h3>Sync</h3>${acc}</div><div class="appc"><h3>Install</h3>${inst}</div>
+  <div class="appc"><h3>Better voices</h3><p>Lesezeit reads with your device's German voices and picks the most natural one; change it with <b>Voice</b> in the reading bar. Better voices are often a free download:</p>
+  <p><b>Android:</b> Settings → search "Text-to-speech" → Preferred engine: <b>Speech Services by Google</b> → ⚙ → Install voice data → <b>Deutsch (Deutschland)</b> → download, then try the voices there.</p>
+  <p><b>Mac:</b> System Settings → Accessibility → Spoken Content → System voice → Manage Voices → German → download <b>Anna (Premium)</b> or <b>Petra/Markus (Premium)</b>. Safari uses these; in Chrome pick "Google Deutsch".</p>
+  <p><b>Windows:</b> Microsoft Edge has natural German voices built in ("Katja Online (Natural)").</p></div>
   <div class="appc"><h3>Moving from the old version?</h3><p>In the old Lesezeit on Claude, tap <b>Copy my progress</b> at the bottom of the Library, then paste it here.</p><textarea id="imp" rows="3" placeholder="Paste the code here" aria-label="Progress code"></textarea><div class="acts" style="margin-top:8px"><button id="doimport" class="btn sm">Import</button></div><p id="impmsg" class="gtr" aria-live="polite"></p></div></div>
   <p class="note" style="margin-top:16px"><a href="privacy.html">Privacy</a></p></section>`}
 
