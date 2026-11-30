@@ -596,7 +596,7 @@ function lib(){nav("library");const list=all(),fresh=list.filter(isNew);
   <input class="search" id="lq" type="search" placeholder="Search titles and topics" aria-label="Search stories" value="${esc(S.q)}"></div>
   ${v.length?`<div class="shelf">${v.map(cover).join("")}</div>`:`<div class="empty">No stories match these filters.</div>`}</section>
   ${appHTML()}
-  <p class="band note">Every story stays on the shelf for good: the starter stories plus four new ones (A1–B2) every three days.</p>`;
+  <p class="band note">Every story stays on the shelf for good: the starter stories plus four new ones (A1–B2) every two days.</p>`;
   const lq=$("#lq");if(lq&&document.activeElement!==lq&&S._lqFocus){lq.focus();lq.setSelectionRange(lq.value.length,lq.value.length)}S._lqFocus=false}
 function refreshGen(){}
 
