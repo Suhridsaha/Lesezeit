@@ -1,5 +1,59 @@
 [
  {
+  "id": "st-2026-12-03-a1",
+  "level": "A1",
+  "title": "Vier Kerzen",
+  "topic": "Advent wreath",
+  "min": 2,
+  "added": "2026-12-03",
+  "gt": [
+   "The verb comes second",
+   "Separable verbs",
+   "kein: saying 'no' with nouns"
+  ]
+ },
+ {
+  "id": "st-2026-12-03-a2",
+  "level": "A2",
+  "title": "Der Plattenspieler vom Flohmarkt",
+  "topic": "Flea market",
+  "min": 3,
+  "added": "2026-12-03",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-03-b1",
+  "level": "B1",
+  "title": "Wichteln im Büro",
+  "topic": "Secret Santa",
+  "min": 4,
+  "added": "2026-12-03",
+  "gt": [
+   "Präteritum (simple past)",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Relative clauses"
+  ]
+ },
+ {
+  "id": "st-2026-12-03-b2",
+  "level": "B2",
+  "title": "Wenn der Rhein steigt",
+  "topic": "Rhine flood",
+  "min": 5,
+  "added": "2026-12-03",
+  "gt": [
+   "Relative clauses",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-01-a1",
   "level": "A1",
   "title": "Der erste Schnee",
