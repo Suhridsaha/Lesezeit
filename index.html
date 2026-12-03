@@ -197,6 +197,11 @@ body.app .top a,body.app .top button{-webkit-app-region:no-drag;app-region:no-dr
 .pill.ok{border-color:transparent;opacity:.75}.pill.tap,.pill.error{background:var(--yi);color:var(--y)}
 .appc textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);resize:vertical}
 @media(max-width:600px){.top{padding:10px 12px;gap:4px 10px}.logo{font-size:22px}.nav a{padding:6px 10px;min-height:40px;font-size:15px}.pill{min-height:34px;font-size:13px}}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px;max-width:900px}
+.lvlbtn{min-height:68px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 14px;text-align:left}
+.lvlbtn b{font:800 22px/1.1 Literata,serif}.lvlbtn span{font-size:13px;color:var(--mute)}
+.lvlbtn.on{background:var(--y);border-color:var(--y);color:var(--yi)}.lvlbtn.on span{color:var(--yi)}
+@media(max-width:600px){.lvls{grid-template-columns:repeat(2,minmax(0,1fr))}.lvlbtn:last-child{grid-column:1/-1}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:min(520px,92vw);box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 @media(max-width:600px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ct{font-size:17px}.cover{padding:18px 14px 14px 20px;gap:8px}.cm{font-size:12px}.hint{display:none}.rstats{grid-template-columns:repeat(2,minmax(0,1fr))}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font:13px "Instrument Sans"}.stack td:empty{display:none}}
@@ -506,7 +511,8 @@ function clean(d){try{if(!d||typeof d!=="object")return null;const str=v=>typeof
   return{id:String(d.id||"").replace(/[^\w-]/g,"").slice(0,60)||("x"+Math.random().toString(36).slice(2,8)),level:["A1","A2","B1","B2"].includes(d.level)?d.level:"A2",
     title:str(d.title)||"Ohne Titel",topic:str(d.topic)||"Story",min:Math.max(1,Math.min(9,parseInt(d.min)||3)),added:str(d.added).slice(0,10),s,quiz,g,gl,svg,src:d.src==="mine"?"mine":"weekly"}}catch(e){return null}}
 function all(){const seen=new Set(),out=[];for(const s0 of[...WEEK,...STORIES]){const s=FULL[s0.id]||s0;if(!seen.has(s.id)){seen.add(s.id);out.push(s)}}return out}
-const isNew=s=>s.added&&(Date.now()-new Date(s.added+"T00:00:00").getTime())<7*DAY;
+const latestDate=()=>WEEK.reduce((m,s)=>s.added>m?s.added:m,"");
+const isNew=s=>!!s.added&&s.src==="weekly"&&s.added===latestDate()&&!S.done.includes(s.id);
 function fallbackArt(s){let h=0;for(const c of s.title)h=(h*31+c.charCodeAt(0))>>>0;const P=[["#9cc3e6","#fcdcb4"],["#2f3e6a","#c97aa0"],["#d7ecf7","#f3e7d2"],["#f6b26b","#fde3c0"]][h%4];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient></defs><rect width="800" height="450" fill="url(#a)"/><circle cx="${200+h%400}" cy="140" r="50" fill="#f5c300"/><path d="M0 330 Q200 250 400 320 T800 300 V450 H0Z" fill="#2d4a7a" opacity=".55"/><path d="M0 380 Q240 320 480 380 T800 370 V450 H0Z" fill="#151513" opacity=".7"/></svg>`}
 const artURL=s=>s.src==="weekly"?"stories/"+encodeURIComponent(s.id)+".svg":"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s.svg||ART[s.id]||fallbackArt(s));
@@ -584,15 +590,19 @@ let cur=null,ans=0,right=0,vname="",pending="";
 function nav(h){vname=h;$$(".nav a").forEach(a=>a.classList.toggle("on",a.dataset.n===h));const n=queue().length,b=$("#dueb");b.hidden=!n;b.textContent=n}
 function cover(s){return `<a class="cover" href="#story-${esc(s.id)}">${S.done.includes(s.id)?'<span class="stamp">Gelesen</span>':isNew(s)?'<span class="stamp neu">Neu</span>':""}<img src="${artURL(s)}" alt="" loading="lazy"><span class="lv">${s.level} · ${LV[s.level]}</span><span class="ct">${esc(s.title)}</span><span class="cm">${esc(s.topic)} · ${s.min} min${s.src==="mine"?" · yours":""}</span></a>`}
 function stats(){const ws=W(),q=queue().length,st=streak();return `${all().length} stories · ${S.done.length} read · ${ws.length} word${ws.length===1?"":"s"} saved · ${q} card${q===1?"":"s"} to review${st?` · ${st}-day streak`:""}`}
-function lib(){nav("library");const list=all(),fresh=list.filter(isNew);
-  let v=list.filter(s=>(S.f==="all"||s.level===S.f)&&(S.src==="all"||(S.src==="unread"?!S.done.includes(s.id):s.src===S.src)));
+function lib(){nav("library");const list=all(),L=latestDate(),lvOk=s=>S.f==="all"||s.level===S.f;
+  const latest=list.filter(s=>s.src==="weekly"&&s.added===L&&lvOk(s));
+  let v=list.filter(s=>lvOk(s)&&(S.src==="all"||(S.src==="unread"?!S.done.includes(s.id):s.src===S.src)));
   const q=(S.q||"").toLowerCase().trim();if(q)v=v.filter(s=>(s.title+" "+s.topic+" "+s.level).toLowerCase().includes(q));
+  if(!q&&S.src==="all")v=v.filter(s=>!latest.includes(s));
   v.sort((a,b)=>(b.added||"").localeCompare(a.added||""));
-  view.innerHTML=`<section class="band"><h1>Read German, a short story at a time</h1><p class="stats">${stats()}</p></section>
-  ${fresh.length?`<section class="band sec"><div class="sec-h"><h2>New this week</h2></div><div class="shelf">${fresh.map(cover).join("")}</div></section>`:""}
-  <section class="band sec"><div class="sec-h"><h2>All stories</h2><span class="stats">${v.length} shown</span></div>
-  <div class="filters"><div class="chips" role="group" aria-label="Level">${["all","A1","A2","B1","B2"].map(l=>`<button class="chip sm${S.f===l?" on":""}" data-f="${l}">${l==="all"?"All levels":l}</button>`).join("")}</div>
-  <div class="chips" role="group" aria-label="Collection">${[["all","Everything"],["unread","Unread"],["weekly","New arrivals"],["starter","Starter"]].map(([k,t])=>`<button class="chip sm${S.src===k?" on":""}" data-src="${k}">${t}</button>`).join("")}</div>
+  const cnt=l=>list.filter(s=>l==="all"||s.level===l).length;
+  const ld=L?new Date(L+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"}):"";
+  view.innerHTML=`<section class="band"><h1>Read German, a short story at a time</h1><p class="stats">${stats()}</p>
+  <div class="lvls" role="group" aria-label="Choose your level">${["A1","A2","B1","B2","all"].map(l=>`<button class="lvlbtn${S.f===l?" on":""}" data-f="${l}" aria-pressed="${S.f===l}"><b>${l==="all"?"All":l}</b><span>${l==="all"?"every level":LV[l]} · ${cnt(l)}</span></button>`).join("")}</div></section>
+  ${latest.length?`<section class="band sec"><div class="sec-h"><h2>Latest stories</h2><span class="stats">Added ${esc(ld)}</span></div><div class="shelf">${latest.map(cover).join("")}</div></section>`:""}
+  <section class="band sec"><div class="sec-h"><h2>${S.f==="all"?"All stories":S.f+" stories"}</h2><span class="stats">${v.length} shown</span></div>
+  <div class="filters"><div class="chips" role="group" aria-label="Collection">${[["all","Everything"],["unread","Unread"],["weekly","New arrivals"],["starter","Starter"]].map(([k,t])=>`<button class="chip sm${S.src===k?" on":""}" data-src="${k}">${t}</button>`).join("")}</div>
   <input class="search" id="lq" type="search" placeholder="Search titles and topics" aria-label="Search stories" value="${esc(S.q)}"></div>
   ${v.length?`<div class="shelf">${v.map(cover).join("")}</div>`:`<div class="empty">No stories match these filters.</div>`}</section>
   ${appHTML()}
