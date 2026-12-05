@@ -1,5 +1,59 @@
 [
  {
+  "id": "st-2026-12-05-a1",
+  "level": "A1",
+  "title": "Auf dem Eis",
+  "topic": "Ice skating",
+  "min": 2,
+  "added": "2026-12-05",
+  "gt": [
+   "The verb comes second",
+   "Separable verbs",
+   "Dative after prepositions"
+  ]
+ },
+ {
+  "id": "st-2026-12-05-a2",
+  "level": "A2",
+  "title": "Die schwarzen Plätzchen",
+  "topic": "Christmas baking",
+  "min": 3,
+  "added": "2026-12-05",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-05-b1",
+  "level": "B1",
+  "title": "Der Baum, der nicht passte",
+  "topic": "Christmas tree",
+  "min": 4,
+  "added": "2026-12-05",
+  "gt": [
+   "Präteritum (simple past)",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Relative clauses"
+  ]
+ },
+ {
+  "id": "st-2026-12-05-b2",
+  "level": "B2",
+  "title": "Das Paket, das nie ankam",
+  "topic": "Parcel delivery",
+  "min": 5,
+  "added": "2026-12-05",
+  "gt": [
+   "Relative clauses",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-03-a1",
   "level": "A1",
   "title": "Vier Kerzen",
