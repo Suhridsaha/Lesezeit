@@ -1,5 +1,59 @@
 [
  {
+  "id": "st-2026-12-09-a1",
+  "level": "A1",
+  "title": "Das leere Regal",
+  "topic": "Library",
+  "min": 2,
+  "added": "2026-12-09",
+  "gt": [
+   "The verb comes second",
+   "Separable verbs",
+   "kein: saying 'no' with nouns"
+  ]
+ },
+ {
+  "id": "st-2026-12-09-a2",
+  "level": "A2",
+  "title": "Im falschen Kurs",
+  "topic": "Evening class",
+  "min": 3,
+  "added": "2026-12-09",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-09-b1",
+  "level": "B1",
+  "title": "Per Einschreiben",
+  "topic": "Phone contract",
+  "min": 4,
+  "added": "2026-12-09",
+  "gt": [
+   "Präteritum (simple past)",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Relative clauses"
+  ]
+ },
+ {
+  "id": "st-2026-12-09-b2",
+  "level": "B2",
+  "title": "Ein Licht geht auf",
+  "topic": "Christmas lights",
+  "min": 5,
+  "added": "2026-12-09",
+  "gt": [
+   "Relative clauses",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-07-a1",
   "level": "A1",
   "title": "Mittag in der Mensa",
