@@ -1,5 +1,59 @@
 [
  {
+  "id": "st-2026-12-11-a1",
+  "level": "A1",
+  "title": "Der Schal in der Bahn",
+  "topic": "Lost property",
+  "min": 2,
+  "added": "2026-12-11",
+  "gt": [
+   "The verb comes second",
+   "Separable verbs",
+   "Dative after prepositions"
+  ]
+ },
+ {
+  "id": "st-2026-12-11-a2",
+  "level": "A2",
+  "title": "Ein bisschen kürzer",
+  "topic": "Haircut",
+  "min": 3,
+  "added": "2026-12-11",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-11-b1",
+  "level": "B1",
+  "title": "Die Heizung bleibt kalt",
+  "topic": "Broken heating",
+  "min": 4,
+  "added": "2026-12-11",
+  "gt": [
+   "Präteritum (simple past)",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Relative clauses"
+  ]
+ },
+ {
+  "id": "st-2026-12-11-b2",
+  "level": "B2",
+  "title": "Der Deckel auf dem Glas",
+  "topic": "Brauhaus",
+  "min": 5,
+  "added": "2026-12-11",
+  "gt": [
+   "Relative clauses",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-09-a1",
   "level": "A1",
   "title": "Das leere Regal",
