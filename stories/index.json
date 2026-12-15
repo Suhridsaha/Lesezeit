@@ -1,5 +1,59 @@
 [
  {
+  "id": "st-2026-12-15-a1",
+  "level": "A1",
+  "title": "Die Karte geht nicht",
+  "topic": "Supermarket checkout",
+  "min": 2,
+  "added": "2026-12-15",
+  "gt": [
+   "The verb comes second",
+   "Separable verbs",
+   "kein: saying 'no' with nouns"
+  ]
+ },
+ {
+  "id": "st-2026-12-15-a2",
+  "level": "A2",
+  "title": "Ein Hund mit Heimweh",
+  "topic": "Dog-sitting",
+  "min": 3,
+  "added": "2026-12-15",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-15-b1",
+  "level": "B1",
+  "title": "Ein Konto mit Hindernissen",
+  "topic": "Bank account",
+  "min": 4,
+  "added": "2026-12-15",
+  "gt": [
+   "Präteritum (simple past)",
+   "Subordinate clauses: verb to the end",
+   "Passive with werden",
+   "Konjunktiv II"
+  ]
+ },
+ {
+  "id": "st-2026-12-15-b2",
+  "level": "B2",
+  "title": "Stau mit Zimtsternen",
+  "topic": "Ride share",
+  "min": 5,
+  "added": "2026-12-15",
+  "gt": [
+   "Relative clauses",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-13-a1",
   "level": "A1",
   "title": "Der Automat sagt nein",
