@@ -1,5 +1,58 @@
 [
  {
+  "id": "st-2026-12-23-a1",
+  "level": "A1",
+  "title": "Eine Karte für Oma",
+  "topic": "Post office",
+  "min": 2,
+  "added": "2026-12-23",
+  "gt": [
+   "The verb comes second",
+   "Accusative after verbs: den, einen"
+  ]
+ },
+ {
+  "id": "st-2026-12-23-a2",
+  "level": "A2",
+  "title": "Die gebrochene Kufe",
+  "topic": "Sledging",
+  "min": 3,
+  "added": "2026-12-23",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-23-b1",
+  "level": "B1",
+  "title": "Wo ist die Gans?",
+  "topic": "Christmas goose",
+  "min": 4,
+  "added": "2026-12-23",
+  "gt": [
+   "Präteritum (simple past)",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Subordinate clauses: verb to the end"
+  ]
+ },
+ {
+  "id": "st-2026-12-23-b2",
+  "level": "B2",
+  "title": "Zwischen den Jahren",
+  "topic": "Returning gifts",
+  "min": 5,
+  "added": "2026-12-23",
+  "gt": [
+   "Relative clauses",
+   "Konjunktiv II",
+   "Konjunktiv I (reported speech)",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-21-a1",
   "level": "A1",
   "title": "Die volle Maschine",
