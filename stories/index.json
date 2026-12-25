@@ -1,5 +1,59 @@
 [
  {
+  "id": "st-2026-12-25-a1",
+  "level": "A1",
+  "title": "Die Badekappe",
+  "topic": "Swimming pool",
+  "min": 2,
+  "added": "2026-12-25",
+  "gt": [
+   "The verb comes second",
+   "kein: saying 'no' with nouns",
+   "Accusative after verbs: den, einen"
+  ]
+ },
+ {
+  "id": "st-2026-12-25-a2",
+  "level": "A2",
+  "title": "Ein Kostüm in letzter Minute",
+  "topic": "Carnival costume",
+  "min": 3,
+  "added": "2026-12-25",
+  "gt": [
+   "Perfekt with haben and sein",
+   "Subordinate clauses: verb to the end",
+   "Modal verbs in the past: wollte, musste"
+  ]
+ },
+ {
+  "id": "st-2026-12-25-b1",
+  "level": "B1",
+  "title": "Im Reparatur-Café",
+  "topic": "Repair café",
+  "min": 4,
+  "added": "2026-12-25",
+  "gt": [
+   "Präteritum (simple past)",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Subordinate clauses: verb to the end"
+  ]
+ },
+ {
+  "id": "st-2026-12-25-b2",
+  "level": "B2",
+  "title": "Segen an der Tür",
+  "topic": "Carol singers",
+  "min": 5,
+  "added": "2026-12-25",
+  "gt": [
+   "Relative clauses",
+   "Passive with werden",
+   "Konjunktiv II",
+   "Idiomatic expressions"
+  ]
+ },
+ {
   "id": "st-2026-12-23-a1",
   "level": "A1",
   "title": "Eine Karte für Oma",
